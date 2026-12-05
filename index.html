@@ -228,7 +228,7 @@ body:not(.loaded) .hero *,body:not(.loaded) .hero *::before{animation-play-state
 .log::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent2),transparent);transform-origin:top;transform:scaleY(0);transition:transform 1.8s var(--ease)}
 .log.in::before{transform:scaleY(1)}
 .entry{position:relative;padding:0 0 38px 44px}
-.entry::before{content:"";position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);transition:background .3s}
+.entry::before{content:"";position:absolute;left:0;top:7px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);transition:background .3s}
 .entry:hover::before{background:var(--accent)}
 .entry time{font:600 13px "JetBrains Mono",monospace;color:var(--accent);letter-spacing:1px}
 .entry h3{font-size:22px;letter-spacing:-.4px;margin:4px 0 6px}
@@ -478,14 +478,14 @@ gate.addEventListener('click',e=>{if(e.target===gate)gate.classList.remove('on')
 addEventListener('keydown',e=>{if(e.key==='Escape')gate.classList.remove('on');});
 
 /* ===== DEVLOG =====
-   Newest first. tag can be "release", "update" or "" */
+   Newest first. date is optional. tag can be "release", "update" or "" */
 const DEVLOG = [
   { date:"Dec 5, 2026", title:"n00by.com is live", text:"The site is up! All my games in one place, plus a YouTube and a Discord. 12 locked slots are waiting for new games.", tag:"update" },
-  { date:"Dec 5, 2026", title:"ANA: The Fourth Direction", text:"You're a 4D person in a 3D world. Five dimensions to explore, three save slots, and one place you should never go.", tag:"release" },
-  { date:"Dec 5, 2026", title:"Meatgrinder", text:"A wave-based hack-and-slash with full dismemberment. Very gory.", tag:"release" },
-  { date:"Dec 3, 2026", title:"Odyssey 9: The Jupiter Incident", text:"A PS1-style horror story game about the 2011 Jupiter legend. Three endings to find.", tag:"release" },
+  { title:"ANA: The Fourth Direction", text:"You're a 4D person in a 3D world. Five dimensions to explore, three save slots, and one place you should never go.", tag:"release" },
+  { title:"Meatgrinder", text:"A wave-based hack-and-slash with full dismemberment. Very gory.", tag:"release" },
+  { title:"Odyssey 9: The Jupiter Incident", text:"A PS1-style horror story game about the 2011 Jupiter legend. Three endings to find.", tag:"release" },
 ];
-document.getElementById('log').innerHTML=DEVLOG.map(e=>`<div class="entry"><time>${esc(e.date)}</time><h3>${esc(e.title)}${e.tag?`<span class="tag ${e.tag==='release'?'rel':''}">${e.tag==='release'?'NEW GAME':'UPDATE'}</span>`:''}</h3><p>${esc(e.text)}</p></div>`).join('');
+document.getElementById('log').innerHTML=DEVLOG.map(e=>`<div class="entry">${e.date?`<time>${esc(e.date)}</time>`:''}<h3>${esc(e.title)}${e.tag?`<span class="tag ${e.tag==='release'?'rel':''}">${e.tag==='release'?'NEW GAME':'UPDATE'}</span>`:''}</h3><p>${esc(e.text)}</p></div>`).join('');
 
 /* ===== LOADING SCREEN ===== */
 (function(){
