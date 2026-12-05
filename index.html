@@ -77,7 +77,7 @@ section .sub{color:var(--dim);margin-bottom:28px}
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--dim);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
-/* 18+ gate */
+/* gore warning */
 .gate{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
 .gate.on{display:flex}
 .gate .box{background:var(--panel);border:1px solid var(--warn);border-radius:14px;max-width:440px;padding:28px}
@@ -122,7 +122,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       </article>
 
       <article class="card">
-        <div class="thumb th-meat"><span class="badge b-18">18+</span><div class="t">MEATGRINDER</div></div>
+        <div class="thumb th-meat"><span class="badge b-18">Gore</span><div class="t">MEATGRINDER</div></div>
         <div class="body">
           <h3>Meatgrinder</h3>
           <p>A wave-based hack-and-slash with full dismemberment. Chainsaws, scythes, meat hooks and a lot of blood. Not for kids.</p>
@@ -161,11 +161,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="box">
-    <h3 id="gateTitle">18+ content</h3>
-    <p>This game has graphic gore, dismemberment and violence. Only continue if you are 18 or older.</p>
+    <h3 id="gateTitle">Gore warning</h3>
+    <p>This game has graphic gore. If you feel uncomfortable with gore, don't play this game.</p>
     <div class="row">
       <button class="btn ghost" id="gateNo">Go back</button>
-      <a class="btn red" id="gateYes" href="#">I'm 18+, play</a>
+      <a class="btn red" id="gateYes" href="#">Play anyway</a>
     </div>
   </div>
 </div>

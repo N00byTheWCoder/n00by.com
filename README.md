@@ -4,4 +4,4 @@ Game showcase site. Hosted with GitHub Pages.
 
 - `index.html` - the homepage
 - `games/odyssey-9/` - Odyssey 9: The Jupiter Incident
-- `games/meatgrinder/` - Meatgrinder (18+)
+- `games/meatgrinder/` - Meatgrinder (gore warning)
