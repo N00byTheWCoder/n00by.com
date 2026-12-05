@@ -438,7 +438,7 @@ const Sound = {
   },
 };
 
-/* ---------- saves: 3 slots, local first, synced to the Claude account when the page allows ---------- */
+/* ---------- saves: 3 slots, kept in this browser ---------- */
 const Store = {
   mode: 'local', mem: {}, cloud: null,
   key: (n) => 'ana4d.slot.' + n,
@@ -482,30 +482,7 @@ const Store = {
       } finally { c.busy[n] = false; }
     })();
   },
-  async initCloud(onChange) {
-    try {
-      const cl = window.claude;
-      if (!cl || typeof cl.use !== 'function') return;
-      const db = await cl.use('db'); if (!db) return;
-      const user = await cl.use('user'); if (!user) return;
-      const id = await user.id(); if (!id) return;
-      const col = db.collection('data/users/' + id);
-      const c = { col, busy: {}, pending: {} };
-      let changed = false;
-      for (let n = 1; n <= 3; n++) {
-        let snap = null;
-        try { snap = await Promise.race([col.doc('ana-slot-' + n).get(), rwait(10000).then(() => null)]); } catch (e) { snap = null; }
-        if (!snap) continue;
-        const local = this.readLocal(n);
-        const remote = snap.exists ? snap.data() : null;
-        const lu = (local && local.updated) || 0, ru = (remote && remote.updated) || 0;
-        if (remote && ru > lu && !(G.mode === 'play' && G.slot === n)) { this.writeLocal(n, JSON.parse(JSON.stringify(remote))); changed = true; }
-        else if (local && lu > ru) { this.cloud = c; this.push(n, local); }
-      }
-      this.cloud = c;
-      if (changed && onChange) onChange();
-    } catch (e) { /* stay local */ }
-  },
+  async initCloud(onChange) { /* local saves only */ },
 };
 
 /* ---------- input state ---------- */
@@ -3342,7 +3319,7 @@ const STORY = (() => {
       + '<h2>THE WORLDS</h2><p>Hyperspace</p><p>Mapleford</p><p>Flatland</p><p>Lineland</p><p>Pointland (please don\'t)</p>'
       + '<h2>STARRING</h2><p>You</p><p>Glome</p><p>Cosine the cat</p><p>Mrs. Okafor, Milo and Dev</p><p>Officer Pruitt and Dr. Hinton</p><p>A. Square and the Flatlanders</p><p>The King of Lineland</p><p>Tess and Duo</p><p>The Monarch of Pointland, who believes he made all of this</p>'
       + '<h2>INSPIRED BY</h2><p class="small">Flatland: A Romance of Many Dimensions, by Edwin A. Abbott (1884), and Charles Howard Hinton, who named the directions ana and kata.</p>'
-      + '<h2>MADE BY</h2><p>Your idea, built with Claude</p>'
+      + '<h2>MADE BY</h2><p>n00by</p>'
       + '<h2>&nbsp;</h2><p>Thank you for playing.</p><p class="small">Free roam is now unlocked in this save. It stays unlocked.</p>';
     el.classList.remove('hidden');
     G.creditsOn = true; G.creditsSkip = false;
@@ -3390,7 +3367,6 @@ function toTitle() {
 function toSlots() { G.mode = 'slots'; hideScreens(); $('#slots').classList.remove('hidden'); FX.title = true; renderSlots(); }
 function saveNoteText() {
   const base = 'Progress saves automatically, except in Pointland. ';
-  if (Store.cloud) return base + 'Saves sync to your Claude account.';
   if (Store.mode === 'local') return base + 'Saves stay in this browser.';
   return base + "Saving isn't available in this view, so progress lasts until you close the page.";
 }

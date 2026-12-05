@@ -1060,8 +1060,7 @@ window.MG_SHARED={S,Sfx,saveS,GM,PMAX,getHi3:()=>{try{return +(localStorage.getI
 let booted=false;const go=()=>{if(booted)return;booted=true;boot();};
 const start=d=>{if(d&&d.hi)hiScore=Math.max(hiScore,+d.hi||0);
   if(document.fonts&&document.fonts.load)Promise.race([Promise.all([document.fonts.load('700 20px Oswald'),document.fonts.load('400 40px Nosifer')]),new Promise(r=>setTimeout(r,1500))]).then(go,go);else go();};
-try{window.claude?.hot?.snapshot?.(()=>({hi:hiScore}));}catch(e){}
-if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+start({});
 })();
 </script>
 <script>
@@ -1649,7 +1648,7 @@ function bodyCollide(o,r){roomClamp(o,r);for(const b of OBS){if(o.y>=b.top-0.05)
     const qx=clamp(o.x,b.x0,b.x1),qz=clamp(o.z,b.z0,b.z1),ex=o.x-qx,ez=o.z-qz,d=Math.hypot(ex,ez);
     if(d<r){if(d>1e-4){o.x=qx+ex/d*r;o.z=qz+ez/d*r;}else{const m=Math.min(o.x-b.x0,b.x1-o.x,o.z-b.z0,b.z1-o.z);if(m===o.x-b.x0)o.x=b.x0-r;else if(m===b.x1-o.x)o.x=b.x1+r;else if(m===o.z-b.z0)o.z=b.z0-r;else o.z=b.z1+r;}}}}
 
-// ---------- fighter class + enemy AI ----------
+// ---------- fighter class + enemy behaviour ----------
 class Fighter3{
   constructor(type,x,z){this.type=type;this.isP=type==='player';this.T=this.isP?PT3:TYPES3[type];this.sc=this.T.scale;this.x=x;this.z=z;this.y=0;this.vx=0;this.vy=0;this.vz=0;this.kx=0;this.kz=0;
     this.yaw=Math.atan2(-x,-z);this.hp=this.maxHp=this.T.hp;this.alive=true;this.state='chase';this.atkT=0;this.recD=0.5;this.cd=rand(0.4,1.2);this.stun=0;this.flinch=0;this.wph=rand(TAU);
