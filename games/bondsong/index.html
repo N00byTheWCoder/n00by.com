@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bondsong</title>
+<meta name="description" content="An instrument with no notes. Spray atoms, freeze them, melt them and boil them, and listen to the bonds between them sing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 46 32%27%3E%3Cline x1=%2711%27 y1=%2719%27 x2=%2730%27 y2=%2713%27 stroke=%27%23C7CEF4%27 stroke-width=%273%27/%3E%3Ccircle cx=%2710%27 cy=%2719.5%27 r=%277%27 fill=%27%238CFFB5%27/%3E%3Ccircle cx=%2732%27 cy=%2713%27 r=%2711%27 fill=%27%23B79BFF%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/syne@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/700.css">
+<style>
+:root {
+  --ink: #0A0F25;
+  --glass: #0E1533;
+  --panel: #10183A;
+  --line: #222B58;
+  --line-hi: #3A4685;
+  --text: #E6EAFF;
+  --muted: #8C95C6;
+  --faint: #5F6896;
+  --frost: #63D2FF;
+  --ember: #FF7A3D;
+  --display: 'Syne', 'Avenir Next', 'Futura', 'Trebuchet MS', system-ui, sans-serif;
+  --ui: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --r-lg: 14px;
+  --r-md: 10px;
+  --r-sm: 7px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); color: var(--text); }
+body { font-family: var(--ui); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow: hidden; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--frost); outline-offset: 2px; }
+
+#app {
+  display: grid;
+  height: 100vh; height: 100dvh;
+  grid-template-columns: 84px minmax(0, 1fr) 300px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "top top top" "tools stage side" "ctrl ctrl ctrl";
+  gap: 10px;
+  padding: 10px 12px 12px;
+}
+
+/* ---------- top bar ---------- */
+.top { grid-area: top; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand svg { flex: none; }
+.brand h1 { font-family: var(--display); font-weight: 800; font-size: 27px; letter-spacing: 0.005em; line-height: 1; margin: 0; }
+.brand p { margin: 3px 0 0; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.btn {
+  background: transparent; border: 1px solid var(--line); border-radius: var(--r-sm);
+  padding: 7px 12px; line-height: 1.2; white-space: nowrap;
+  transition: border-color .15s, background-color .15s;
+}
+.btn:hover { border-color: var(--line-hi); background: rgba(120, 140, 255, 0.06); }
+.btn[aria-pressed="true"], .btn.armed { border-color: var(--ember); color: #FFD9C6; }
+.btn.rec-on { border-color: #FF5A6E; color: #FFC2CA; }
+.btn.rec-on::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #FF5A6E; margin-right: 7px; vertical-align: 1px; }
+.menu-wrap { position: relative; }
+
+/* popovers */
+.pop {
+  position: absolute; z-index: 30; background: var(--panel); border: 1px solid var(--line-hi);
+  border-radius: var(--r-md); padding: 6px; box-shadow: 0 18px 40px rgba(2, 4, 16, 0.55);
+}
+.pop[hidden] { display: none; }
+#expMenu { right: 0; top: calc(100% + 6px); width: 340px; }
+.exp {
+  display: block; width: 100%; text-align: left; background: transparent; border: 0; border-radius: var(--r-sm);
+  padding: 9px 10px;
+}
+.exp:hover, .exp:focus-visible { background: rgba(120, 140, 255, 0.09); }
+.exp b { display: block; font-weight: 700; }
+.exp span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 1px; }
+
+/* ---------- tool rail ---------- */
+.tools { grid-area: tools; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
+.tool {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: 62px; padding: 8px 4px; background: transparent; border: 1px solid transparent; border-radius: var(--r-md);
+  color: var(--muted); font-size: 13px;
+  transition: border-color .15s, background-color .15s, color .15s;
+}
+.tool svg { width: 24px; height: 24px; }
+.tool:hover { color: var(--text); background: rgba(120, 140, 255, 0.06); }
+.tool[aria-pressed="true"] { color: var(--text); border-color: var(--tc, var(--line-hi)); background: rgba(120, 140, 255, 0.08); }
+.tool kbd { position: absolute; top: 4px; right: 6px; font-family: var(--ui); font-size: 10.5px; color: var(--faint); }
+.tool[data-tool="heat"] { --tc: var(--ember); }
+.tool[data-tool="chill"] { --tc: var(--frost); }
+.tool[data-tool="furnace"] { --tc: var(--ember); }
+.tool[data-tool="frost"] { --tc: var(--frost); }
+.tool[data-tool="erase"] { --tc: #FF7E8E; }
+.rail-gap { height: 6px; flex: none; border-top: 1px solid var(--line); margin: 2px 10px 0; }
+
+/* ---------- stage ---------- */
+.stage { grid-area: stage; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.glass {
+  position: relative; flex: 1 1 auto; min-height: 220px; border-radius: var(--r-lg); overflow: hidden;
+  background: var(--glass); border: 1px solid var(--line);
+}
+#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.hint {
+  position: absolute; left: 14px; top: 12px; max-width: min(520px, 70%); pointer-events: none;
+  color: #C7CEF4; font-size: 14.5px; text-shadow: 0 1px 8px rgba(5, 8, 24, 0.9);
+  transition: opacity .4s;
+}
+.toast {
+  position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(440px, calc(100% - 24px));
+  background: rgba(16, 24, 58, 0.94); border: 1px solid var(--line-hi); border-left: 3px solid var(--frost);
+  border-radius: var(--r-md); padding: 10px 14px; pointer-events: none;
+}
+.toast[hidden] { display: none; }
+.toast.show { animation: drop .28s ease-out; }
+.toast b { display: block; font-weight: 700; font-size: 15.5px; }
+.toast span { display: block; color: #C3CAEF; font-size: 14px; margin-top: 2px; }
+@keyframes drop { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.phase {
+  position: absolute; right: 8px; top: 4px; display: flex; flex-direction: row-reverse; align-items: center; gap: 10px;
+  background: rgba(11, 17, 48, 0.78); padding: 0 6px; border-radius: 4px;
+  font-size: 12.5px; color: var(--muted); pointer-events: none; font-variant-numeric: tabular-nums;
+}
+.phase .bar { width: 96px; height: 6px; border-radius: 3px; overflow: hidden; display: flex; background: rgba(255, 255, 255, 0.06); }
+.phase .bar i { display: block; height: 100%; }
+.phase .sol { background: var(--frost); }
+.phase .liq { background: #8F86FF; }
+.phase .gas { background: var(--ember); }
+.phase em { font-style: normal; color: var(--text); }
+.paused-tag {
+  position: absolute; right: 14px; top: 12px; font-size: 13px; color: #FFD9C6; border: 1px solid var(--ember);
+  border-radius: 20px; padding: 3px 10px; pointer-events: none;
+}
+.paused-tag[hidden] { display: none; }
+
+.score {
+  position: relative; flex: none; height: 84px; border-radius: var(--r-md); overflow: hidden;
+  border: 1px solid var(--line); background: #0B1130;
+}
+#score { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.score-label { position: absolute; left: 8px; top: 4px; font-size: 12px; color: var(--muted); pointer-events: none; background: rgba(11, 17, 48, 0.78); padding: 0 6px; border-radius: 4px; }
+
+/* ---------- side panel ---------- */
+.side { grid-area: side; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; min-height: 0; }
+.panel h2 { font-weight: 700; font-size: 16px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; }
+.panel h2 small { font-family: var(--ui); font-weight: 400; font-size: 13px; color: var(--muted); }
+.sounding { flex: 0 0 auto; max-height: 52%; display: flex; flex-direction: column; }
+#bondList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
+#bondList li { display: grid; grid-template-columns: 22px 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; font-size: 13.5px; }
+#bondList li[hidden] { display: none; }
+.pair { grid-row: 1 / 3; display: flex; align-items: center; }
+.pair i { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--a); }
+.pair i + i { background: var(--b); margin-left: -2px; }
+.bname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blen { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.meter { grid-column: 2; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.meter b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--a), var(--b)); }
+.bstate { grid-column: 3; font-size: 12px; color: var(--muted); text-align: right; }
+.bstate.shimmer { color: #C9B8FF; }
+.bstate.wobble { color: #FFB38F; }
+.quiet { color: var(--muted); font-size: 13.5px; margin: 0; }
+.quiet[hidden] { display: none; }
+
+.disc { flex: 1 1 0; min-height: 120px; display: flex; flex-direction: column; overflow: hidden; }
+#discList { list-style: none; margin: 0; padding: 0 4px 0 0; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 9px; }
+#discList li { font-size: 13.5px; padding-left: 16px; position: relative; color: var(--faint); }
+#discList li::before { content: ""; position: absolute; left: 0; top: 5px; width: 8px; height: 8px; border-radius: 2px; border: 1px solid var(--faint); transform: rotate(45deg); }
+#discList li b { display: block; color: var(--muted); font-weight: 700; }
+#discList li.got { color: #BAC2EA; }
+#discList li.got b { color: var(--text); }
+#discList li.got::before { background: var(--frost); border-color: var(--frost); }
+
+/* ---------- bottom controls ---------- */
+.controls { grid-area: ctrl; display: flex; align-items: stretch; gap: 18px; min-width: 0; }
+.elements { display: flex; gap: 8px; align-items: stretch; }
+.el {
+  position: relative; width: 70px; height: 66px; padding: 6px 8px; text-align: left;
+  background: rgba(255, 255, 255, 0.02); border: 1px solid var(--cdim); border-radius: var(--r-md);
+  display: flex; flex-direction: column; justify-content: space-between;
+  transition: border-color .15s, background-color .15s;
+}
+.el:hover { border-color: var(--c); }
+.el[aria-checked="true"] { border-color: var(--c); background: var(--cbg); box-shadow: inset 0 0 0 1px var(--c); }
+.el .num { font-weight: 700; font-size: 21px; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+.el .nm { font-size: 12.5px; color: var(--text); }
+.el .dot { position: absolute; right: 8px; top: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0, var(--c) 55%); box-shadow: 0 0 10px var(--cdim); }
+.sizes-btn { align-self: center; }
+#sizesPop { left: 0; bottom: calc(100% + 8px); width: 330px; padding: 12px 14px; }
+#sizesPop p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+.size-row { display: grid; grid-template-columns: 62px 1fr 34px; align-items: center; gap: 10px; margin: 6px 0; font-size: 13.5px; }
+.size-row output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.size-row span { color: var(--c); font-weight: 700; }
+.pop-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+.el-wrap { position: relative; display: flex; gap: 8px; }
+
+.sliders { display: flex; gap: 16px; flex: 1; align-items: center; justify-content: flex-end; flex-wrap: nowrap; min-width: 0; }
+.sl { display: flex; flex-direction: column; gap: 5px; min-width: 96px; flex: 0 1 180px; font-size: 13px; color: var(--muted); }
+.sl.wide { flex-basis: 260px; }
+.sl .lab { display: flex; justify-content: space-between; }
+.sl output { color: var(--text); font-variant-numeric: tabular-nums; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; background: transparent; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track, #27305E); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track, #27305E); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: #F2F4FF; border: 2px solid var(--ink); box-shadow: 0 0 0 1px var(--line-hi); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #F2F4FF; border: 2px solid var(--ink); }
+#temp { --track: linear-gradient(90deg, var(--frost) 0%, #3D4D8F 32%, #6A4A72 58%, var(--ember) 100%); }
+
+/* ---------- modal ---------- */
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: rgba(6, 9, 26, 0.66); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.modal[hidden] { display: none; }
+.dialog { width: min(600px, 100%); max-height: calc(100dvh - 36px); overflow-y: auto; background: var(--panel); border: 1px solid var(--line-hi); border-radius: 18px; padding: 26px 28px 24px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+.dialog h2 { font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; margin: 0 0 6px; letter-spacing: -0.015em; }
+.dialog .lede { font-size: 18px; margin: 0 0 16px; color: #D5DBFF; }
+.dialog h3 { font-weight: 700; font-size: 16.5px; margin: 18px 0 6px; }
+.dialog ul, .dialog ol { margin: 0; padding-left: 20px; color: #C3CAEF; }
+.dialog li { margin: 5px 0; }
+.dialog .keys { color: var(--muted); font-size: 13.5px; margin-top: 14px; }
+.dialog .go { display: flex; justify-content: flex-end; margin-top: 18px; position: sticky; bottom: -24px; padding: 14px 0 6px; background: linear-gradient(rgba(16, 24, 58, 0), var(--panel) 40%); }
+.primary { background: var(--frost); color: #061229; border: 0; border-radius: var(--r-sm); padding: 10px 18px; font-weight: 700; }
+.primary:hover { background: #8BE0FF; }
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 980px) {
+  #app { grid-template-columns: 76px minmax(0, 1fr); grid-template-areas: "top top" "tools stage" "ctrl ctrl" "side side"; height: auto; min-height: 100dvh; grid-template-rows: auto 68vh auto auto; }
+  body { overflow: auto; }
+  .side { flex-direction: row; }
+  .side .panel { flex: 1 1 0; max-height: 300px; }
+  .sounding { max-height: 300px; }
+  .controls { flex-direction: column; align-items: stretch; gap: 12px; }
+  .sliders { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .sl, .sl.wide { min-width: 0; }
+  .side .panel { max-height: 260px; }
+}
+@media (max-width: 640px) {
+  #app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "stage" "tools" "ctrl" "side"; grid-template-rows: auto 62vh auto auto auto; padding: 8px; gap: 8px; }
+  .top { flex-wrap: wrap; }
+  .brand p { white-space: normal; }
+  .actions { justify-content: flex-start; }
+  .btn { padding: 6px 10px; }
+  .tools { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+  .tool { min-width: 64px; min-height: 56px; }
+  .rail-gap { display: none; }
+  .elements { flex-wrap: wrap; }
+  .el { width: 58px; height: 58px; }
+  .side { flex-direction: column; }
+  .score { height: 74px; }
+  .phase .bar { display: none; }
+  .sliders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .score-label { display: none; }
+  #expMenu { width: min(340px, calc(100vw - 24px)); right: auto; left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast.show { animation: none; }
+  * { transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="46" height="32" viewBox="0 0 46 32" aria-hidden="true">
+        <line x1="11" y1="19" x2="30" y2="13" stroke="#C7CEF4" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="10" cy="19.5" r="6.5" fill="#8CFFB5"/>
+        <circle cx="32" cy="13" r="10.5" fill="#B79BFF"/>
+        <circle cx="8" cy="17.5" r="2" fill="#fff" opacity=".75"/>
+        <circle cx="28.5" cy="9.5" r="3" fill="#fff" opacity=".55"/>
+      </svg>
+      <div>
+        <h1>Bondsong</h1>
+        <p>An instrument with no notes. Make matter and listen to it.</p>
+      </div>
+    </div>
+    <nav class="actions" aria-label="Game">
+      <div class="menu-wrap">
+        <button class="btn" id="btnExp" aria-haspopup="true" aria-expanded="false" aria-controls="expMenu">Experiments</button>
+        <div class="pop" id="expMenu" role="menu" hidden></div>
+      </div>
+      <button class="btn" id="btnPause" aria-pressed="false">Pause</button>
+      <button class="btn" id="btnClear">Clear</button>
+      <button class="btn" id="btnRec">Record</button>
+      <button class="btn" id="btnHelp">How it works</button>
+    </nav>
+  </header>
+
+  <div class="tools" role="toolbar" aria-label="Tools">
+    <button class="tool" data-tool="spray" aria-pressed="true" title="Spray atoms of the chosen element (S)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="15.5" r="3.2"/><circle cx="15" cy="8.5" r="4.6"/><circle cx="17.8" cy="18" r="2.1"/></svg>
+      <span>Spray</span><kbd>S</kbd>
+    </button>
+    <button class="tool" data-tool="heat" aria-pressed="false" title="Paint heat (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7.5 20c-2.2-3 2.2-5 0-8s2.2-5 0-8"/><path d="M12 20c-2.2-3 2.2-5 0-8s2.2-5 0-8"/><path d="M16.5 20c-2.2-3 2.2-5 0-8s2.2-5 0-8"/></svg>
+      <span>Heat</span><kbd>H</kbd>
+    </button>
+    <button class="tool" data-tool="chill" aria-pressed="false" title="Paint cold (C)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.6 4.6 12 7l2.4-2.4M9.6 19.4 12 17l2.4 2.4"/></svg>
+      <span>Chill</span><kbd>C</kbd>
+    </button>
+    <button class="tool" data-tool="push" aria-pressed="false" title="Push and stir atoms (P)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13.5 7l5 5-5 5"/><path d="M3 8h5M3 16h5" opacity=".55"/></svg>
+      <span>Push</span><kbd>P</kbd>
+    </button>
+    <button class="tool" data-tool="erase" aria-pressed="false" title="Erase atoms, furnaces and frosts (E or right-drag)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M14.5 4.5l5 5-9 9H6.2l-2.7-2.7z"/><path d="M9.8 9.2l5 5"/><path d="M13 19h7"/></svg>
+      <span>Erase</span><kbd>E</kbd>
+    </button>
+    <div class="rail-gap" aria-hidden="true"></div>
+    <button class="tool" data-tool="furnace" aria-pressed="false" title="Place a furnace that stays hot. Drag it to move it (F)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+      <span>Furnace</span><kbd>F</kbd>
+    </button>
+    <button class="tool" data-tool="frost" aria-pressed="false" title="Place a frost that stays cold. Drag it to move it (I)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 8v8M8.5 10l7 4M8.5 14l7-4"/></svg>
+      <span>Frost</span><kbd>I</kbd>
+    </button>
+  </div>
+
+  <main class="stage">
+    <div class="glass" id="glass">
+      <canvas id="world" aria-label="The glass. Drag here to use the selected tool."></canvas>
+      <div class="hint" id="hint"></div>
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden><b></b><span></span></div>
+      <div class="paused-tag" id="pausedTag" hidden>Paused. The chord holds.</div>
+    </div>
+    <div class="score">
+      <canvas id="score" aria-hidden="true"></canvas>
+      <span class="score-label">The score the matter is writing</span>
+      <div class="phase" aria-hidden="true">
+        <div class="bar"><i class="sol"></i><i class="liq"></i><i class="gas"></i></div>
+        <span id="phaseText"></span>
+      </div>
+    </div>
+  </main>
+
+  <aside class="side">
+    <section class="panel sounding" aria-labelledby="sndTitle">
+      <h2 id="sndTitle">Sounding bonds</h2>
+      <p class="quiet" id="bondQuiet">Nothing is bonded yet, so the glass is quiet.</p>
+      <ul id="bondList"></ul>
+    </section>
+    <section class="panel disc" aria-labelledby="discTitle">
+      <h2 id="discTitle">Discoveries <small id="discCount">0 of 12</small></h2>
+      <ul id="discList"></ul>
+    </section>
+  </aside>
+
+  <footer class="controls">
+    <div class="el-wrap">
+      <div class="elements" id="elements" role="radiogroup" aria-label="Element to spray"></div>
+      <button class="btn sizes-btn" id="btnSizes" aria-expanded="false" aria-controls="sizesPop">Atom sizes</button>
+      <div class="pop" id="sizesPop" hidden>
+        <p>Bigger atoms make longer bonds, and longer bonds hum lower. Change a size while it is frozen and the whole chord slides.</p>
+        <div id="sizeRows"></div>
+        <div class="pop-foot"><button class="btn" id="btnSizeReset">Reset sizes</button></div>
+      </div>
+    </div>
+    <div class="sliders">
+      <label class="sl wide"><span class="lab">Room temperature <output id="tempOut"></output></span><input type="range" id="temp" min="0" max="100" step="1" value="18"></label>
+      <label class="sl"><span class="lab">Gravity <output id="gravOut"></output></span><input type="range" id="grav" min="0" max="60" step="1" value="8"></label>
+      <label class="sl"><span class="lab">Brush <output id="brushOut"></output></span><input type="range" id="brush" min="5" max="40" step="1" value="14"></label>
+      <label class="sl"><span class="lab">Volume <output id="volOut"></output></span><input type="range" id="vol" min="0" max="100" step="1" value="75"></label>
+    </div>
+  </footer>
+</div>
+
+<div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="dialog">
+    <h2 id="introTitle">Bondsong</h2>
+    <p class="lede">There are no notes in here. You make matter, and the matter makes the music.</p>
+    <h3>How the sound works</h3>
+    <ul>
+      <li>Every bond between two atoms hums. Longer bonds hum lower, like longer strings.</li>
+      <li>Frozen atoms lock their bonds in place, so a crystal holds a steady tone.</li>
+      <li>Two elements make three bond lengths: small with small, big with big, and small with big. Three lengths sound together as a chord.</li>
+      <li>An atom landing on a crystal rings higher the more neighbors grab it.</li>
+      <li>One element stacks perfectly and rings dead steady. A mix of sizes cannot stack neatly, so its chord shimmers.</li>
+      <li>Heat makes everything sag, wobble and crackle. Boil it and it turns into rain and wind.</li>
+    </ul>
+    <h3>Try this first</h3>
+    <ol>
+      <li>Pick an element at the bottom and drag across the glass to spray atoms.</li>
+      <li>Use Chill, or turn down Room temperature, and listen as they freeze.</li>
+      <li>Spray a second element into the crystal, then heat one side of it.</li>
+    </ol>
+    <p class="keys">Right-drag erases. Scroll changes the brush size. Keys 1 to 5 pick elements, S, H, C, P, E, F and I pick tools, and Space pauses.</p>
+    <div class="go"><button class="primary" id="btnStart">Start listening</button></div>
+  </div>
+</div>
+
+<script>
+/* ---------------------------------------------------------------
+   Matter simulation: atoms, bonds, temperature field.
+   World units: width 320, height variable. Time in seconds.
+   --------------------------------------------------------------- */
+const MATTER = (function () {
+  'use strict';
+
+  const NS = 5;            // number of elements
+  const MAXN = 720;        // max atoms
+  const SLOTS = 14;        // bond slots per atom (bond stored under lower index)
+  const R_UNIT = 0.8;      // world radius per size unit
+  const D0 = 3000;         // energy scale
+  const WELL = 6.0;        // well sharpness: a * L0
+  const CUTF = 0.6;        // interaction cutoff at L0 * (1 + CUTF)
+  const TAPER = 0.6;       // attraction tapers off over the last 40% of range
+  const FORMF = 1.15;      // bond forms below L0 * FORMF
+  const BREAKF = 1.28;     // bond breaks above L0 * BREAKF
+  const DT = 1 / 240;      // physics step
+  const MAXSUB = 6;
+  const GAMMA = 1.0;       // thermostat coupling (1/s)
+  const VMAX = 420;
+  const CELL = 5;          // neighbor grid cell
+  const FCELL = 10;        // temperature field cell
+  const W0 = 320;
+  const TMIN = 5, TMAX = 5200;
+  const MATURE = 0.5;      // seconds before a bond counts as locked
+  const SETTLE = 0.08;     // seconds before a new bond rings
+  const EMA_TAU = 0.6;
+
+  const EV_SETTLE = 1, EV_CRACK = 2, EV_HIT = 3;
+
+  function gauss() {
+    return (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 1.7320508;
+  }
+
+  function create(W1, H1) {
+    const S = {};
+    let W = W1 || W0;
+    S.W = W;
+    S.H = H1 || 200;
+    S.gravity = 0;
+    S.ambient = 300;
+    S.paused = false;
+
+    S.elements = [
+      { size: 2, base: 2, depth: 0.55, mass: 1.0 },
+      { size: 3, base: 3, depth: 0.70, mass: 2.25 },
+      { size: 4, base: 4, depth: 0.85, mass: 4.0 },
+      { size: 5, base: 5, depth: 1.00, mass: 6.25 },
+      { size: 6, base: 6, depth: 1.15, mass: 9.0 }
+    ];
+    S.sizeTarget = S.elements.map(e => e.size);
+    const invMass = new Float64Array(NS);
+    for (let s = 0; s < NS; s++) invMass[s] = 1 / S.elements[s].mass;
+    const radius = new Float64Array(NS);
+
+    /* ---------- pair tables ---------- */
+    const P = NS * NS;
+    const L0 = new Float64Array(P), AW = new Float64Array(P), KR = new Float64Array(P);
+    const DD = new Float64Array(P), XC = new Float64Array(P), XT = new Float64Array(P);
+    const CUT2 = new Float64Array(P), FORM2 = new Float64Array(P), BRK2 = new Float64Array(P);
+    const maxCut = new Float64Array(NS);
+    const typeOf = new Int32Array(P);
+    const typeA = [], typeB = [];
+    let nt = 0;
+    for (let a = 0; a < NS; a++) for (let b = a; b < NS; b++) {
+      typeOf[a * NS + b] = nt; typeOf[b * NS + a] = nt; typeA.push(a); typeB.push(b); nt++;
+    }
+    const NT = nt;
+    S.NT = NT; S.typeA = typeA; S.typeB = typeB; S.typeOf = typeOf;
+
+    function rebuildPairs() {
+      for (let s = 0; s < NS; s++) radius[s] = S.elements[s].size * R_UNIT;
+      for (let a = 0; a < NS; a++) {
+        let mc = 0;
+        for (let b = 0; b < NS; b++) {
+          const p = a * NS + b;
+          const l = (S.elements[a].size + S.elements[b].size) * R_UNIT;
+          L0[p] = l;
+          AW[p] = WELL / l;
+          DD[p] = D0 * Math.sqrt(S.elements[a].depth * S.elements[b].depth);
+          KR[p] = 2 * DD[p] * AW[p] * AW[p];
+          XC[p] = CUTF * l;
+          XT[p] = TAPER * XC[p];
+          CUT2[p] = (l + XC[p]) * (l + XC[p]);
+          FORM2[p] = (l * FORMF) * (l * FORMF);
+          BRK2[p] = (l * BREAKF) * (l * BREAKF);
+          if (l + XC[p] > mc) mc = l + XC[p];
+        }
+        maxCut[a] = mc;
+      }
+    }
+    rebuildPairs();
+    S.radius = radius;
+    /* bond length in size units for a bond type (sets its pitch) */
+    S.typeLength = function (t) { return S.elements[typeA[t]].size + S.elements[typeB[t]].size; };
+
+    /* ---------- atoms ---------- */
+    const alive = new Uint8Array(MAXN);
+    const gen = new Uint32Array(MAXN);
+    const sp = new Uint8Array(MAXN);
+    const x = new Float64Array(MAXN), y = new Float64Array(MAXN);
+    const vx = new Float64Array(MAXN), vy = new Float64Array(MAXN);
+    const fx = new Float64Array(MAXN), fy = new Float64Array(MAXN);
+    const bc = new Uint8Array(MAXN), mc = new Uint8Array(MAXN);   // bonds, locked bonds
+    const free = [];
+    let hi = 0, count = 0;
+    S.alive = alive; S.sp = sp; S.x = x; S.y = y; S.vx = vx; S.vy = vy; S.bc = bc; S.mc = mc;
+    S.MAXN = MAXN;
+    S.hi = () => hi;
+    S.count = () => count;
+    const spCount = new Int32Array(NS);
+    S.spCount = spCount;
+    let areaUsed = 0;
+
+    /* ---------- bonds ---------- */
+    const NSL = MAXN * SLOTS;
+    const bP = new Int32Array(NSL).fill(-1);   // partner index
+    const bG = new Uint32Array(NSL);           // partner generation
+    const bE = new Float32Array(NSL);          // smoothed strain
+    const bA = new Float32Array(NSL);          // age (s)
+    const bS = new Uint32Array(NSL);           // frame last seen
+    const bF = new Uint8Array(NSL);            // flags: 1 = settled
+    const bV = new Float32Array(NSL);          // approach speed at formation
+    const bL = new Float32Array(NSL);          // visual flash
+    S.SLOTS = SLOTS;
+    S.bP = bP; S.bA = bA; S.bE = bE; S.bL = bL; S.bF = bF;
+    let frameNo = 0;
+
+    /* per-type stats (for sound) */
+    const tN = new Float64Array(NT), tM = new Float64Array(NT), tW = new Float64Array(NT);
+    const tS1 = new Float64Array(NT), tS2 = new Float64Array(NT), tX = new Float64Array(NT);
+    const solidBySp = new Int32Array(NS), lockedBySp = new Int32Array(NS);
+    S.stats = { tN, tM, tW, tS1, tS2, tX, solid: 0, liquid: 0, gas: 0, gasV2: 0, gasN: 0, bonds: 0, locked: 0, solidBySp, lockedBySp, meanStrain: 0, warmth: 0 };
+
+    /* events from the last bookkeeping pass */
+    const EVMAX = 400;
+    const ev = { n: 0, kind: new Uint8Array(EVMAX), type: new Uint8Array(EVMAX), k: new Uint8Array(EVMAX),
+      x: new Float32Array(EVMAX), y: new Float32Array(EVMAX), slot: new Int32Array(EVMAX), v: new Float32Array(EVMAX) };
+    S.ev = ev;
+    S.EV_SETTLE = EV_SETTLE; S.EV_CRACK = EV_CRACK; S.EV_HIT = EV_HIT;
+    function pushEv(kind, type, k, ex, ey, slot, v) {
+      if (ev.n >= EVMAX) return;
+      const n = ev.n++;
+      ev.kind[n] = kind; ev.type[n] = type; ev.k[n] = k; ev.x[n] = ex; ev.y[n] = ey; ev.slot[n] = slot; ev.v[n] = v;
+    }
+
+    /* ---------- temperature field ---------- */
+    let FW = Math.ceil(W / FCELL), FH = Math.ceil(S.H / FCELL);
+    let T = new Float32Array(FW * FH).fill(S.ambient);
+    let Tn = new Float32Array(FW * FH);
+    S.field = () => ({ T, FW, FH, FCELL });
+    S.fixtures = [];
+    S.TMIN = TMIN; S.TMAX = TMAX;
+
+    function sampleT(px, py) {
+      let fxp = px / FCELL - 0.5, fyp = py / FCELL - 0.5;
+      if (fxp < 0) fxp = 0; else if (fxp > FW - 1) fxp = FW - 1;
+      if (fyp < 0) fyp = 0; else if (fyp > FH - 1) fyp = FH - 1;
+      const ix = fxp | 0, iy = fyp | 0;
+      const ix1 = ix < FW - 1 ? ix + 1 : ix, iy1 = iy < FH - 1 ? iy + 1 : iy;
+      const tx = fxp - ix, ty = fyp - iy;
+      const a = T[iy * FW + ix], b = T[iy * FW + ix1], c = T[iy1 * FW + ix], d = T[iy1 * FW + ix1];
+      return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty;
+    }
+    S.sampleT = sampleT;
+
+    function updateField(dt) {
+      const kap = 3.0 * dt;           // diffusion (cells^2/s * dt), stable < 0.25
+      const relax = 1 - Math.exp(-0.3 * dt);
+      for (let j = 0; j < FH; j++) {
+        for (let i = 0; i < FW; i++) {
+          const c = j * FW + i;
+          const v = T[c];
+          const l = i > 0 ? T[c - 1] : v, r = i < FW - 1 ? T[c + 1] : v;
+          const u = j > 0 ? T[c - FW] : v, d = j < FH - 1 ? T[c + FW] : v;
+          let nv = v + kap * (l + r + u + d - 4 * v);
+          nv += (S.ambient - nv) * relax;
+          Tn[c] = nv;
+        }
+      }
+      const tmp = T; T = Tn; Tn = tmp;
+      for (const f of S.fixtures) {
+        const target = f.type === 'furnace' ? 4300 : 30;
+        stamp(f.x, f.y, f.r, (c, w) => { T[c] += (target - T[c]) * (1 - Math.exp(-7 * dt * w)); });
+      }
+    }
+
+    function stamp(px, py, r, fn) {
+      const i0 = Math.max(0, Math.floor((px - r) / FCELL)), i1 = Math.min(FW - 1, Math.floor((px + r) / FCELL));
+      const j0 = Math.max(0, Math.floor((py - r) / FCELL)), j1 = Math.min(FH - 1, Math.floor((py + r) / FCELL));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const cx = (i + 0.5) * FCELL, cy = (j + 0.5) * FCELL;
+        const d2 = (cx - px) * (cx - px) + (cy - py) * (cy - py);
+        if (d2 > r * r) continue;
+        fn(j * FW + i, 1 - d2 / (r * r));
+      }
+    }
+
+    /* heat or chill under a brush */
+    S.paint = function (px, py, r, mode, dt) {
+      const rr = Math.max(r, FCELL * 0.8);
+      if (mode === 'heat') stamp(px, py, rr, (c, w) => { T[c] = Math.min(TMAX, T[c] + 7000 * dt * w); });
+      else stamp(px, py, rr, (c, w) => { T[c] += (TMIN - T[c]) * (1 - Math.exp(-6 * dt * w)); });
+    };
+    S.setAllTemperature = function (v) { T.fill(v); };
+    /* brushes also act on the atoms under them right away */
+    S.thermalize = function (px, py, r, rate, dt) {
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        const dx = x[i] - px, dy = y[i] - py, d2 = dx * dx + dy * dy;
+        if (d2 > r * r) continue;
+        const w = 1 - d2 / (r * r);
+        const c1 = Math.exp(-rate * dt * w), c1s = Math.sqrt(1 - c1 * c1);
+        const sd = c1s * Math.sqrt(sampleT(x[i], y[i]) * invMass[sp[i]]);
+        vx[i] = c1 * vx[i] + sd * gauss();
+        vy[i] = c1 * vy[i] + sd * gauss();
+      }
+    };
+    S.setRegionTemperature = function (px, py, r, v) { stamp(px, py, r, (c) => { T[c] = v; }); };
+
+    /* ---------- neighbor grid ---------- */
+    let GW = Math.ceil(W / CELL), GH = Math.ceil(S.H / CELL);
+    let gCount = new Int32Array(GW * GH + 1), gStart = new Int32Array(GW * GH + 1);
+    const gItems = new Int32Array(MAXN), cellOf = new Int32Array(MAXN);
+
+    function buildGrid() {
+      gCount.fill(0);
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        let cx = (x[i] / CELL) | 0, cy = (y[i] / CELL) | 0;
+        if (cx < 0) cx = 0; else if (cx >= GW) cx = GW - 1;
+        if (cy < 0) cy = 0; else if (cy >= GH) cy = GH - 1;
+        const c = cy * GW + cx;
+        cellOf[i] = c; gCount[c]++;
+      }
+      let s = 0;
+      for (let c = 0; c < GW * GH; c++) { gStart[c] = s; s += gCount[c]; gCount[c] = 0; }
+      gStart[GW * GH] = s;
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        const c = cellOf[i];
+        gItems[gStart[c] + gCount[c]++] = i;
+      }
+    }
+
+    S.resize = function (Wn, H) {
+      H = Math.max(120, Math.min(560, H));
+      Wn = Math.max(160, Math.min(480, Wn));
+      if (Math.abs(H - S.H) < 0.5 && Math.abs(Wn - W) < 0.5) return;
+      const oFW = FW, oFH = FH, oT = T;
+      W = Wn; S.W = W; S.H = H;
+      FW = Math.ceil(W / FCELL); FH = Math.ceil(H / FCELL);
+      T = new Float32Array(FW * FH); Tn = new Float32Array(FW * FH);
+      for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) T[j * FW + i] = oT[Math.min(oFH - 1, j) * oFW + Math.min(oFW - 1, i)];
+      GW = Math.ceil(W / CELL); GH = Math.ceil(H / CELL);
+      gCount = new Int32Array(GW * GH + 1); gStart = new Int32Array(GW * GH + 1);
+      for (let i = 0; i < hi; i++) if (alive[i]) {
+        const r = radius[sp[i]];
+        if (y[i] > H - r) y[i] = H - r;
+        if (x[i] > W - r) x[i] = W - r;
+      }
+      for (const f of S.fixtures) { f.y = Math.min(f.y, H - 4); f.x = Math.min(f.x, W - 4); }
+    };
+
+    /* ---------- spawning / removal ---------- */
+    S.canFit = function (s) { return count < MAXN && areaUsed + Math.PI * radius[s] * radius[s] < 0.46 * W * S.H; };
+
+    S.spawn = function (s, px, py, temp, check) {
+      if (!S.canFit(s)) return -1;
+      const r = radius[s];
+      if (px < r || px > W - r || py < r || py > S.H - r) return -1;
+      if (check) {
+        for (let j = 0; j < hi; j++) {
+          if (!alive[j]) continue;
+          const dx = x[j] - px, dy = y[j] - py, m = (r + radius[sp[j]]) * 0.92;
+          if (dx * dx + dy * dy < m * m) return -1;
+        }
+      }
+      const i = free.length ? free.pop() : hi++;
+      alive[i] = 1; gen[i]++; sp[i] = s;
+      x[i] = px; y[i] = py;
+      const t = temp === undefined ? sampleT(px, py) : temp;
+      const sd = Math.sqrt(t * invMass[s]);
+      vx[i] = sd * gauss(); vy[i] = sd * gauss();
+      fx[i] = 0; fy[i] = 0; bc[i] = 0; mc[i] = 0;
+      const base = i * SLOTS;
+      for (let k = 0; k < SLOTS; k++) { bP[base + k] = -1; bL[base + k] = 0; }
+      count++; spCount[s]++;
+      areaUsed += Math.PI * r * r;
+      return i;
+    };
+
+    S.kill = function (i) {
+      if (!alive[i]) return;
+      alive[i] = 0;
+      const base = i * SLOTS;
+      for (let k = 0; k < SLOTS; k++) bP[base + k] = -1;
+      free.push(i);
+      count--; spCount[sp[i]]--;
+      const r = radius[sp[i]];
+      areaUsed -= Math.PI * r * r;
+    };
+
+    S.resetSizes = function () {
+      for (let s = 0; s < NS; s++) { S.elements[s].size = S.elements[s].base; S.sizeTarget[s] = S.elements[s].base; }
+      rebuildPairs(); recomputeArea();
+    };
+
+    S.clear = function () {
+      for (let i = 0; i < hi; i++) if (alive[i]) S.kill(i);
+      free.length = 0; hi = 0; count = 0; areaUsed = 0; spCount.fill(0);
+      bP.fill(-1);
+    };
+
+    function recomputeArea() {
+      areaUsed = 0;
+      for (let i = 0; i < hi; i++) if (alive[i]) { const r = radius[sp[i]]; areaUsed += Math.PI * r * r; }
+    }
+
+    /* ---------- forces ---------- */
+    function computeForces(book, bookDt) {
+      const g = S.gravity;
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        fx[i] = 0; fy[i] = g * S.elements[sp[i]].mass;
+      }
+      const emaA = book ? 1 - Math.exp(-bookDt / EMA_TAU) : 0;
+      const frame = frameNo;
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        const si = sp[i], xi = x[i], yi = y[i];
+        const R = Math.ceil(maxCut[si] / CELL);
+        const ci = cellOf[i];
+        const cx = ci % GW, cy = (ci / GW) | 0;
+        const x0 = cx - R < 0 ? 0 : cx - R, x1 = cx + R >= GW ? GW - 1 : cx + R;
+        const y0 = cy - R < 0 ? 0 : cy - R, y1 = cy + R >= GH ? GH - 1 : cy + R;
+        let fxi = 0, fyi = 0;
+        const rowBase = si * NS;
+        for (let gy = y0; gy <= y1; gy++) {
+          for (let gx = x0; gx <= x1; gx++) {
+            const c = gy * GW + gx;
+            const e = gStart[c + 1];
+            for (let q = gStart[c]; q < e; q++) {
+              const j = gItems[q];
+              if (j <= i) continue;
+              const p = rowBase + sp[j];
+              const dx = x[j] - xi, dy = y[j] - yi;
+              const d2 = dx * dx + dy * dy;
+              if (d2 >= CUT2[p] || d2 < 1e-9) continue;
+              const d = Math.sqrt(d2);
+              const off = d - L0[p];
+              let F;
+              if (off < 0) F = -KR[p] * off;
+              else {
+                const ex = Math.exp(-AW[p] * off);
+                F = -2 * DD[p] * AW[p] * ex * (1 - ex);
+                if (off > XT[p]) F *= (XC[p] - off) / (XC[p] - XT[p]);
+              }
+              const ux = dx / d, uy = dy / d;
+              fxi -= F * ux; fyi -= F * uy;
+              fx[j] += F * ux; fy[j] += F * uy;
+
+              if (book && d2 < BRK2[p]) {
+                const strain = d / L0[p] - 1;
+                const base = i * SLOTS;
+                let found = -1, empty = -1;
+                for (let k = 0; k < SLOTS; k++) {
+                  const pj = bP[base + k];
+                  if (pj === j && bG[base + k] === gen[j]) { found = base + k; break; }
+                  if (pj < 0 && empty < 0) empty = base + k;
+                }
+                if (found >= 0) {
+                  bE[found] += (strain - bE[found]) * emaA;
+                  bA[found] += bookDt;
+                  bS[found] = frame;
+                } else if (d2 < FORM2[p] && empty >= 0) {
+                  bP[empty] = j; bG[empty] = gen[j]; bE[empty] = strain; bA[empty] = 0;
+                  bS[empty] = frame; bF[empty] = 0; bL[empty] = 0;
+                  bV[empty] = Math.abs((vx[j] - vx[i]) * ux + (vy[j] - vy[i]) * uy);
+                }
+              }
+            }
+          }
+        }
+        fx[i] += fxi; fy[i] += fyi;
+      }
+    }
+
+    /* ---------- bond bookkeeping after a frame ---------- */
+    function bookkeep() {
+      const frame = frameNo;
+      ev.n = 0;
+      bc.fill(0, 0, hi); mc.fill(0, 0, hi);
+      tN.fill(0); tM.fill(0); tW.fill(0); tS1.fill(0); tS2.fill(0); tX.fill(0);
+      let bonds = 0, locked = 0, ls1 = 0, lw = 0;
+      lockedBySp.fill(0); solidBySp.fill(0);
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        const base = i * SLOTS;
+        for (let k = 0; k < SLOTS; k++) {
+          const idx = base + k;
+          const j = bP[idx];
+          if (j < 0) continue;
+          const t = typeOf[sp[i] * NS + sp[j]];
+          if (bS[idx] !== frame) {
+            if (alive[j] && bG[idx] === gen[j]) {
+              const mx = (x[i] + x[j]) * 0.5, my = (y[i] + y[j]) * 0.5;
+              if (bF[idx] & 1) pushEv(EV_CRACK, t, 0, mx, my, -1, bA[idx]);
+              else if (bV[idx] > 30) pushEv(EV_HIT, t, 0, mx, my, -1, bV[idx]);
+            }
+            bP[idx] = -1;
+            continue;
+          }
+          bc[i]++; bc[j]++; bonds++;
+          const age = bA[idx];
+          if (age > MATURE) { mc[i]++; mc[j]++; tM[t]++; locked++; lockedBySp[sp[i]]++; if (sp[j] !== sp[i]) lockedBySp[sp[j]]++; ls1 += bE[idx]; lw++; }
+          tN[t]++;
+          const w = age > 0.6 ? 1 : age / 0.6 + 0.05;
+          const e = bE[idx];
+          tW[t] += w; tS1[t] += w * e; tS2[t] += w * e * e;
+          tX[t] += (x[i] + x[j]) * 0.5;
+        }
+      }
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        const base = i * SLOTS;
+        for (let k = 0; k < SLOTS; k++) {
+          const idx = base + k;
+          const j = bP[idx];
+          if (j < 0 || (bF[idx] & 1) || bA[idx] < SETTLE) continue;
+          bF[idx] |= 1;
+          const t = typeOf[sp[i] * NS + sp[j]];
+          const kk = Math.min(bc[i], bc[j]);
+          pushEv(EV_SETTLE, t, kk, (x[i] + x[j]) * 0.5, (y[i] + y[j]) * 0.5, idx, 0);
+        }
+      }
+      let solid = 0, liquid = 0, gas = 0, gv2 = 0, tsum = 0, tn = 0;
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        if (bc[i] > 0) { tsum += sampleT(x[i], y[i]); tn++; }
+        if (mc[i] >= 3) { solid++; solidBySp[sp[i]]++; }
+        else if (bc[i] > 0) liquid++;
+        else { gas++; gv2 += vx[i] * vx[i] + vy[i] * vy[i]; }
+      }
+      const st = S.stats;
+      st.solid = solid; st.liquid = liquid; st.gas = gas; st.gasN = gas;
+      st.gasV2 = gas ? gv2 / gas : 0; st.bonds = bonds; st.locked = locked;
+      st.meanStrain = lw ? ls1 / lw : 0;
+      st.bondedT = tn ? tsum / tn : S.ambient;
+    }
+
+    /* ---------- integration ---------- */
+    let acc = 0;
+    function substep(dt, book, bookDt) {
+      const top = 0, bottom = S.H;
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        const im = invMass[sp[i]];
+        vx[i] += 0.5 * dt * fx[i] * im;
+        vy[i] += 0.5 * dt * fy[i] * im;
+        x[i] += vx[i] * dt; y[i] += vy[i] * dt;
+        const r = radius[sp[i]];
+        if (x[i] < r) { x[i] = r; if (vx[i] < 0) vx[i] = -vx[i]; }
+        else if (x[i] > W - r) { x[i] = W - r; if (vx[i] > 0) vx[i] = -vx[i]; }
+        if (y[i] < top + r) { y[i] = top + r; if (vy[i] < 0) vy[i] = -vy[i]; }
+        else if (y[i] > bottom - r) { y[i] = bottom - r; if (vy[i] > 0) vy[i] = -vy[i]; }
+      }
+      buildGrid();
+      if (book) frameNo++;
+      computeForces(book, bookDt);
+      const c1 = Math.exp(-GAMMA * dt), c1s = Math.sqrt(1 - c1 * c1);
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        const im = invMass[sp[i]];
+        let ux = vx[i] + 0.5 * dt * fx[i] * im;
+        let uy = vy[i] + 0.5 * dt * fy[i] * im;
+        const sd = c1s * Math.sqrt(sampleT(x[i], y[i]) * im);
+        ux = c1 * ux + sd * gauss();
+        uy = c1 * uy + sd * gauss();
+        const v2 = ux * ux + uy * uy;
+        if (v2 > VMAX * VMAX) { const f = VMAX / Math.sqrt(v2); ux *= f; uy *= f; }
+        vx[i] = ux; vy[i] = uy;
+      }
+    }
+
+    /* advance by real elapsed time; returns sim time advanced */
+    S.advance = function (elapsed) {
+      // element size changes glide smoothly so lattices stretch instead of exploding
+      let changed = false;
+      for (let s = 0; s < NS; s++) {
+        const e = S.elements[s], tgt = S.sizeTarget[s];
+        if (Math.abs(e.size - tgt) > 1e-4) {
+          const stepMax = 1.2 * Math.min(elapsed, 0.05);
+          e.size += Math.max(-stepMax, Math.min(stepMax, tgt - e.size));
+          changed = true;
+        }
+      }
+      if (changed) { rebuildPairs(); recomputeArea(); }
+      if (S.paused) return 0;
+      acc += Math.min(elapsed, 0.05);
+      let n = Math.floor(acc / DT);
+      if (n > MAXSUB) { n = MAXSUB; acc = 0; } else acc -= n * DT;
+      if (n === 0) { ev.n = 0; return 0; }
+      for (let s = 0; s < n; s++) substep(DT, s === n - 1, n * DT);
+      bookkeep();
+      updateField(n * DT);
+      return n * DT;
+    };
+
+    /* ---------- clusters (union-find over locked bonds) ---------- */
+    const parent = new Int32Array(MAXN);
+    function find(a) { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; }
+    S.clusters = function () {
+      for (let i = 0; i < hi; i++) parent[i] = i;
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        const base = i * SLOTS;
+        for (let k = 0; k < SLOTS; k++) {
+          const j = bP[base + k];
+          if (j < 0 || bA[base + k] < MATURE) continue;
+          const ra = find(i), rb = find(j);
+          if (ra !== rb) parent[ra] = rb;
+        }
+      }
+      const map = new Map();
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        const r = find(i);
+        let c = map.get(r);
+        if (!c) { c = { size: 0, sp: [0, 0, 0, 0, 0], types: new Array(NT).fill(0), w: 0, s1: 0, s2: 0, tsum: 0, cx: 0, cy: 0, locked: 0, bonds: 0 }; map.set(r, c); }
+        c.size++; c.sp[sp[i]]++; c.cx += x[i]; c.cy += y[i];
+        c.tsum += sampleT(x[i], y[i]);
+      }
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i]) continue;
+        const base = i * SLOTS;
+        const c = map.get(find(i));
+        for (let k = 0; k < SLOTS; k++) {
+          const j = bP[base + k];
+          if (j < 0) continue;
+          c.bonds++;
+          if (bA[base + k] < MATURE) continue;
+          c.locked++;
+          c.types[typeOf[sp[i] * NS + sp[j]]]++;
+          const e = bE[base + k];
+          c.w++; c.s1 += e; c.s2 += e * e;
+        }
+      }
+      const out = [];
+      for (const c of map.values()) {
+        if (c.size < 2) continue;
+        c.cx /= c.size; c.cy /= c.size; c.temp = c.tsum / c.size;
+        const m = c.w ? c.s1 / c.w : 0;
+        c.strainStd = c.w ? Math.sqrt(Math.max(0, c.s2 / c.w - m * m)) : 0;
+        c.order = c.bonds ? c.locked / c.bonds : 0;
+        out.push(c);
+      }
+      out.sort((a, b) => b.size - a.size);
+      return out;
+    };
+
+    return S;
+  }
+
+  return { create, NS, R_UNIT, TMIN, TMAX, MAXN };
+})();
+
+if (typeof module !== 'undefined') module.exports = MATTER;
+
+</script>
+<script>
+/* ---------------------------------------------------------------
+   Sound: every bond type is a voice. Its pitch comes from bond
+   length, its purity from how alike those bonds are, its volume
+   from how many are locked. New bonds ring overtones, breaking
+   bonds crackle, free atoms tick and make wind.
+   --------------------------------------------------------------- */
+const SOUND = (function () {
+  'use strict';
+
+  const K = 1320;            // Hz x length: a length-12 bond hums at 110 Hz
+  const VOICES = 3;
+  let NT = 15;
+  let ctx = null, ready = false;
+  let master, limiter, revIn, droneBus, droneLP, pluckBus, noiseBus;
+  let windSrc, windBP, windGain, analyser = null;
+  let recDest = null, recorder = null, recChunks = [];
+  let noiseBuf = null;
+  const voices = [];
+  let volume = 0.75;
+  let lastParam = 0;
+
+  /* values the interface reads */
+  const view = {
+    f: new Float64Array(NT), g: new Float64Array(NT), det: new Float64Array(NT), n: new Float64Array(NT),
+    wind: 0, played: [], playedN: 0
+  };
+
+  let pluckTokens = 3, crackTokens = 2, hitTokens = 2;
+  const lastKey = new Float64Array(NT * 10);
+  const recent = [];  // times of high overtone plucks (for discoveries)
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  function makeIR(seconds) {
+    const rate = ctx.sampleRate, len = Math.floor(rate * seconds);
+    const buf = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let lp = 0;
+      const pre = Math.floor(rate * 0.018);
+      for (let i = 0; i < len; i++) {
+        if (i < pre) { d[i] = 0; continue; }
+        const t = (i - pre) / rate;
+        const env = Math.exp(-6.2 * t / seconds);
+        const a = 0.75 - 0.6 * Math.min(1, t / seconds);   // darker as it fades
+        lp += a * ((Math.random() * 2 - 1) - lp);
+        d[i] = lp * env * 0.9;
+      }
+    }
+    return buf;
+  }
+
+  function init() {
+    if (ctx) { resume(); return true; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { ctx = new AC(); }
+
+    master = ctx.createGain(); master.gain.value = volume;
+    limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -15; limiter.knee.value = 10; limiter.ratio.value = 7;
+    limiter.attack.value = 0.004; limiter.release.value = 0.3;
+    master.connect(limiter); limiter.connect(ctx.destination);
+    analyser = ctx.createAnalyser(); analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0.6;
+    limiter.connect(analyser);
+
+    const reverb = ctx.createConvolver();
+    reverb.buffer = makeIR(3.4);
+    const revOut = ctx.createGain(); revOut.gain.value = 0.5;
+    reverb.connect(revOut); revOut.connect(master);
+    revIn = ctx.createGain(); revIn.gain.value = 1; revIn.connect(reverb);
+
+    droneBus = ctx.createGain(); droneBus.gain.value = 1;
+    droneLP = ctx.createBiquadFilter(); droneLP.type = 'lowpass'; droneLP.frequency.value = 900; droneLP.Q.value = 0.5;
+    droneBus.connect(droneLP); droneLP.connect(master);
+    const ds = ctx.createGain(); ds.gain.value = 0.55; droneLP.connect(ds); ds.connect(revIn);
+
+    pluckBus = ctx.createGain(); pluckBus.gain.value = 1; pluckBus.connect(master);
+    const ps = ctx.createGain(); ps.gain.value = 0.9; pluckBus.connect(ps); ps.connect(revIn);
+
+    noiseBus = ctx.createGain(); noiseBus.gain.value = 1; noiseBus.connect(master);
+    const ns = ctx.createGain(); ns.gain.value = 0.35; noiseBus.connect(ns); ns.connect(revIn);
+
+    // noise for crackles, ticks and wind
+    noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2), ctx.sampleRate);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+    // soft glassy reed: a few harmonics, the lowpass decides how bright
+    const amps = [0, 1, 0.42, 0.2, 0.11, 0.06, 0.035, 0.02];
+    const real = new Float32Array(amps.length), imag = new Float32Array(amps);
+    const wave = ctx.createPeriodicWave(real, imag);
+
+    const canPan = typeof ctx.createStereoPanner === 'function';
+    for (let t = 0; t < NT; t++) {
+      const row = [];
+      const pan = canPan ? ctx.createStereoPanner() : null;
+      if (pan) pan.connect(droneBus);
+      for (let v = 0; v < VOICES; v++) {
+        const osc = ctx.createOscillator();
+        osc.setPeriodicWave(wave);
+        osc.frequency.value = 220;
+        const g = ctx.createGain(); g.gain.value = 0;
+        osc.connect(g); g.connect(pan || droneBus);
+        osc.start();
+        row.push({ osc, g });
+      }
+      voices.push({ row, pan });
+    }
+
+    windSrc = ctx.createBufferSource(); windSrc.buffer = noiseBuf; windSrc.loop = true;
+    windBP = ctx.createBiquadFilter(); windBP.type = 'bandpass'; windBP.frequency.value = 600; windBP.Q.value = 0.7;
+    windGain = ctx.createGain(); windGain.gain.value = 0;
+    windSrc.connect(windBP); windBP.connect(windGain); windGain.connect(master);
+    const wsend = ctx.createGain(); wsend.gain.value = 0.4; windGain.connect(wsend); wsend.connect(revIn);
+    windSrc.start();
+
+    ready = true;
+    resume();
+    return true;
+  }
+
+  function resume() { if (ctx && ctx.state !== 'running' && ctx.resume) ctx.resume().catch(() => {}); }
+  function suspend() { if (ctx && !recorder && ctx.state === 'running' && ctx.suspend) ctx.suspend().catch(() => {}); }
+
+  function setVolume(v) {
+    volume = v;
+    if (ready) master.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
+  }
+
+  /* continuous part: called every frame */
+  function update(S, dt) {
+    const st = S.stats;
+    let sumEff = 0;
+    const eff = update.eff || (update.eff = new Float64Array(NT));
+    for (let t = 0; t < NT; t++) {
+      eff[t] = st.tM[t] + 0.3 * (st.tN[t] - st.tM[t]);
+      sumEff += eff[t];
+    }
+    const level = 1 - Math.exp(-sumEff / 45);
+    const sag = clamp(st.meanStrain, -0.05, 0.05);
+    for (let t = 0; t < NT; t++) {
+      const L = S.typeLength(t);
+      const f = (K / L) / (1 + 0.8 * sag);
+      let sd = 0;
+      if (st.tW[t] > 0) {
+        const m = st.tS1[t] / st.tW[t];
+        sd = Math.sqrt(Math.max(0, st.tS2[t] / st.tW[t] - m * m));
+      }
+      const det = clamp((sd - 0.004) * 1731 * 0.28, 0, 30);
+      const g = sumEff > 0 ? 0.15 * level * Math.sqrt(eff[t] / sumEff) : 0;
+      // the interface sees smoothed numbers
+      const k = 1 - Math.exp(-dt / 0.15);
+      view.f[t] = view.f[t] ? view.f[t] + (f - view.f[t]) * k : f;
+      view.g[t] += (g - view.g[t]) * k;
+      view.det[t] += (det - view.det[t]) * k;
+      view.n[t] = st.tN[t];
+    }
+    const n = S.count();
+    const gasFrac = n ? st.gas / n : 0;
+    const speed = Math.sqrt(st.gasV2);
+    const wind = 0.05 * Math.pow(gasFrac, 0.8) * Math.min(1, speed / 60) * Math.min(1, n / 25);
+    view.wind = wind;
+
+    if (!ready) return;
+    const now = ctx.currentTime;
+    if (now - lastParam < 0.03) return;
+    lastParam = now;
+    for (let t = 0; t < NT; t++) {
+      const vo = voices[t];
+      const f = view.f[t], det = view.det[t];
+      const th = Math.min(det / 30, 1) * Math.PI / 4;
+      const g = view.g[t];
+      const gc = g * Math.cos(th), gs = g * Math.sin(th) * 0.7071;
+      const r = Math.pow(2, det / 1200);
+      vo.row[0].osc.frequency.setTargetAtTime(f, now, 0.06);
+      vo.row[1].osc.frequency.setTargetAtTime(f * r, now, 0.06);
+      vo.row[2].osc.frequency.setTargetAtTime(f / r, now, 0.06);
+      vo.row[0].g.gain.setTargetAtTime(gc, now, 0.14);
+      vo.row[1].g.gain.setTargetAtTime(gs, now, 0.14);
+      vo.row[2].g.gain.setTargetAtTime(gs, now, 0.14);
+      if (vo.pan && st.tN[t] > 0) {
+        const px = clamp((st.tX[t] / st.tN[t]) / S.W * 2 - 1, -0.75, 0.75);
+        vo.pan.pan.setTargetAtTime(px, now, 0.3);
+      }
+    }
+    const warmth = clamp((st.bondedT - 120) / 1800, 0, 1);
+    droneLP.frequency.setTargetAtTime(650 + 2600 * warmth, now, 0.25);
+    windGain.gain.setTargetAtTime(wind, now, 0.2);
+    windBP.frequency.setTargetAtTime(clamp(280 + speed * 7, 280, 3600), now, 0.3);
+  }
+
+  function panNode(x, W) {
+    if (typeof ctx.createStereoPanner !== 'function') return null;
+    const p = ctx.createStereoPanner();
+    p.pan.value = clamp(x / W * 2 - 1, -0.85, 0.85);
+    return p;
+  }
+
+  function pluck(freq, gain, x, W) {
+    const t0 = ctx.currentTime + 0.004;
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0, t0);
+    out.gain.linearRampToValueAtTime(gain, t0 + 0.004);
+    out.gain.setTargetAtTime(0, t0 + 0.006, 0.3);
+    const a = ctx.createOscillator(); a.type = 'sine'; a.frequency.value = freq;
+    a.connect(out);
+    let b = null;
+    if (freq * 3 < 9000) {
+      b = ctx.createOscillator(); b.type = 'sine'; b.frequency.value = freq * 3;
+      const bg = ctx.createGain();
+      bg.gain.setValueAtTime(0, t0);
+      bg.gain.linearRampToValueAtTime(0.16, t0 + 0.003);
+      bg.gain.setTargetAtTime(0, t0 + 0.005, 0.07);
+      b.connect(bg); bg.connect(out);
+    }
+    const p = panNode(x, W);
+    if (p) { out.connect(p); p.connect(pluckBus); } else out.connect(pluckBus);
+    a.start(t0); a.stop(t0 + 1.9);
+    if (b) { b.start(t0); b.stop(t0 + 0.6); }
+    a.onended = () => { out.disconnect(); if (p) p.disconnect(); };
+  }
+
+  function burst(center, q, gain, tau, x, W, hp) {
+    const t0 = ctx.currentTime + 0.003;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = hp ? 'highpass' : 'bandpass';
+    f.frequency.value = center; f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + 0.0015);
+    g.gain.setTargetAtTime(0, t0 + 0.002, tau);
+    src.connect(f); f.connect(g);
+    const p = panNode(x, W);
+    if (p) { g.connect(p); p.connect(noiseBus); } else g.connect(noiseBus);
+    const off = Math.random() * 1.8;
+    src.start(t0, off, tau * 8 + 0.02);
+    src.onended = () => { g.disconnect(); if (p) p.disconnect(); };
+  }
+
+  /* events: called every frame after the physics step */
+  function events(S, dt, onPlayed) {
+    view.playedN = 0;
+    const ev = S.ev, n = ev.n;
+    let nS = 0, nC = 0, nH = 0;
+    for (let e = 0; e < n; e++) {
+      const k = ev.kind[e];
+      if (k === S.EV_SETTLE) nS++; else if (k === S.EV_CRACK) nC++; else nH++;
+    }
+    const rdt = Math.max(dt, 1 / 120);
+    const pluckRate = nS ? 2.5 + 9.5 * (1 - Math.exp(-(nS / rdt) / 45)) : 0;
+    pluckTokens = Math.min(3, pluckTokens + pluckRate * dt);
+    crackTokens = Math.min(2, crackTokens + (nC ? 5 : 0) * dt);
+    hitTokens = Math.min(3, hitTokens + (nH ? 9 : 0) * dt);
+    if (!n) return;
+    const now = performance.now() / 1000;
+    const start = (Math.random() * n) | 0;
+    const stride = n > 7 ? 7 : 1;
+    for (let c = 0; c < n; c++) {
+      const e = (start + c * stride) % n;
+      const kind = ev.kind[e], t = ev.type[e];
+      const f = view.f[t] || K / S.typeLength(t);
+      if (kind === S.EV_SETTLE) {
+        if (pluckTokens < 1) continue;
+        const h = Math.min(8, ev.k[e] + 1);
+        const key = t * 10 + h;
+        if (now - lastKey[key] < 0.09) continue;
+        lastKey[key] = now;
+        pluckTokens -= 1;
+        const freq = f * h;
+        if (ready) pluck(freq, (0.085 / Math.pow(h, 0.35)) * (0.85 + Math.random() * 0.3), ev.x[e], S.W);
+        if (view.playedN < 32) {
+          view.played[view.playedN++] = { f: freq, t, x: ev.x[e], y: ev.y[e], kind: 1, h };
+        }
+        if (h >= 4) recent.push(now);
+        if (onPlayed) onPlayed(ev.slot[e], h);
+      } else if (kind === S.EV_CRACK) {
+        if (crackTokens < 1) continue;
+        crackTokens -= 1;
+        if (ready) burst(clamp(f * 6, 700, 6000), 3, 0.06, 0.018, ev.x[e], S.W, false);
+        if (view.playedN < 32) view.played[view.playedN++] = { f: f * 6, t, x: ev.x[e], y: ev.y[e], kind: 2, h: 0 };
+      } else {
+        if (hitTokens < 1) continue;
+        hitTokens -= 1;
+        const v = ev.v[e];
+        if (ready) burst(1800 + Math.min(v, 300) * 12, 0.9, 0.012 + 0.03 * Math.min(1, v / 220), 0.008, ev.x[e], S.W, true);
+        if (view.playedN < 32) view.played[view.playedN++] = { f: 2200 + v * 4, t, x: ev.x[e], y: ev.y[e], kind: 3, h: 0 };
+      }
+    }
+    while (recent.length && now - recent[0] > 2.5) recent.shift();
+  }
+
+  function cascadeCount() {
+    const now = performance.now() / 1000;
+    while (recent.length && now - recent[0] > 2.5) recent.shift();
+    return recent.length;
+  }
+
+  /* recording */
+  function canRecord() { return !!(window.MediaRecorder && ctx && ctx.createMediaStreamDestination); }
+  function startRecording() {
+    if (!canRecord()) return false;
+    recDest = ctx.createMediaStreamDestination();
+    limiter.connect(recDest);
+    const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    let mime = '';
+    for (const ty of types) { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(ty)) { mime = ty; break; } }
+    try { recorder = mime ? new MediaRecorder(recDest.stream, { mimeType: mime }) : new MediaRecorder(recDest.stream); }
+    catch (e) { limiter.disconnect(recDest); recDest = null; return false; }
+    recChunks = [];
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+    recorder.start(500);
+    return true;
+  }
+  function stopRecording(done) {
+    if (!recorder) return;
+    const r = recorder;
+    r.onstop = () => {
+      const type = r.mimeType || 'audio/webm';
+      const blob = new Blob(recChunks, { type });
+      try { limiter.disconnect(recDest); } catch (e) {}
+      recDest = null; recorder = null;
+      const ext = type.indexOf('mp4') >= 0 ? 'm4a' : type.indexOf('ogg') >= 0 ? 'ogg' : 'webm';
+      done(blob, ext);
+    };
+    r.stop();
+  }
+
+  /* level meter for tests and the volume readout */
+  function probe() {
+    if (!analyser) return null;
+    const bins = new Float32Array(analyser.frequencyBinCount);
+    analyser.getFloatFrequencyData(bins);
+    const td = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(td);
+    let s = 0; for (let i = 0; i < td.length; i++) s += td[i] * td[i];
+    return { rms: Math.sqrt(s / td.length), bins, binHz: ctx.sampleRate / analyser.fftSize, state: ctx.state };
+  }
+
+  return {
+    init, resume, suspend, setVolume, update, events, view, K, cascadeCount,
+    canRecord, startRecording, stopRecording, probe,
+    get ready() { return ready; }, get recording() { return !!recorder; }
+  };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ================= setup ================= */
+  const ELEMENTS = [
+    { name: 'Fizz', color: '#7DF9FF' },
+    { name: 'Glim', color: '#8CFFB5' },
+    { name: 'Amber', color: '#FFC94D' },
+    { name: 'Coral', color: '#FF7F79' },
+    { name: 'Umbra', color: '#B79BFF' }
+  ];
+  const NS = 5;
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const RGB = ELEMENTS.map((e) => hexRgb(e.color));
+  const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+  const lighten = (c, k) => [Math.round(c[0] + (255 - c[0]) * k), Math.round(c[1] + (255 - c[1]) * k), Math.round(c[2] + (255 - c[2]) * k)];
+  const fmtSize = (v) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1));
+
+  const tempFromSlider = (p) => 5 + 4995 * Math.pow(p / 100, 2);
+  const kelvin = (T) => Math.round(T / 10);
+
+  const S = MATTER.create(320, 200);
+  const NT = S.NT;
+  const typeRGB = [];
+  for (let t = 0; t < NT; t++) {
+    const a = RGB[S.typeA[t]], b = RGB[S.typeB[t]];
+    typeRGB.push([(a[0] + b[0]) >> 1, (a[1] + b[1]) >> 1, (a[2] + b[2]) >> 1]);
+  }
+  const typeLight = typeRGB.map((c) => lighten(c, 0.55));
+  const view = SOUND.view;
+
+  const state = {
+    tool: 'spray', el: 2, brush: 14,
+    sprayAcc: 0, drag: null, clearArmed: 0, recStart: 0,
+    lastErase: -1e9, fullUntil: 0, started: false, sceneStart: 0
+  };
+  const ptr = { x: 0, y: 0, inside: false, down: false, erase: false, vx: 0, vy: 0, lastX: 0, lastY: 0, lastT: 0, id: -1 };
+
+  /* ================= storage ================= */
+  const store = {
+    get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+  };
+
+  /* ================= discoveries ================= */
+  const DISC = [
+    { id: 'bond', title: 'First bond', hint: 'Get two atoms to stick together.',
+      text: 'Two atoms touched and held on. Every bond hums, and a longer bond hums lower, like a longer string.' },
+    { id: 'crystal', title: 'Crystal', hint: 'Freeze a big clump of atoms.',
+      text: 'The atoms locked into a lattice. Locked bonds keep their length, so the hum turns into a steady tone.' },
+    { id: 'cascade', title: 'Overtone cascade', hint: 'Let a crystal grow fast.',
+      text: 'Each atom that lands rings higher the more neighbors grab it, so a growing crystal plays its own rising patterns.' },
+    { id: 'alloy', title: 'Alloy chord', hint: 'Freeze two different elements together.',
+      text: 'A bond between two different elements has a length neither one has alone, so two elements give three tones: a chord.' },
+    { id: 'triple', title: 'Triple alloy', hint: 'Get three elements into one crystal.',
+      text: 'Three elements make six bond lengths. The chord gets richer, and sometimes stranger.' },
+    { id: 'bassfirst', title: 'Bass freezes first', hint: 'Cool a big element and a small one together.',
+      text: 'Big atoms hold on harder, so their low tones lock while the high ones are still flowing.' },
+    { id: 'meltdown', title: 'Meltdown', hint: 'Melt a crystal.',
+      text: 'Heat shook the bonds loose. The chord sagged, wobbled and crackled apart.' },
+    { id: 'boil', title: 'Boiling point', hint: 'Turn almost everything into gas.',
+      text: 'Free atoms only collide. The tones scatter into rain and wind.' },
+    { id: 'pure', title: 'Pure tone', hint: 'Freeze one element on its own and keep it very cold.',
+      text: 'One element stacks perfectly, so every bond is the same length and the tone rings dead steady.' },
+    { id: 'glass', title: 'Glass', hint: 'Freeze a hot mix of two elements all at once.',
+      text: 'It froze before the atoms could settle, so every bond is squeezed or stretched a little and the chord shimmers.' },
+    { id: 'spectrum', title: 'Full spectrum', hint: 'Get all five elements frozen at the same time.',
+      text: 'All five elements are locked in at once, so up to fifteen kinds of bond sing together.' },
+    { id: 'weather', title: 'Weather machine', hint: 'Run a Furnace and a Frost at the same time.',
+      text: 'Atoms boil off the furnace, freeze at the frost and fall back. The music keeps changing by itself.' },
+    { id: 'glide', title: 'Glide', hint: 'Change an atom size while that element is frozen.',
+      text: 'Every bond of that element stretched at once, so the whole chord slid to a new tuning.' }
+  ];
+  const discovered = new Set();
+  try { (JSON.parse(store.get('bondsong.discoveries') || '[]') || []).forEach((id) => discovered.add(id)); } catch (e) { /* ignore */ }
+
+  const discList = $('discList');
+  const discItems = {};
+  DISC.forEach((d) => {
+    const li = document.createElement('li');
+    const b = document.createElement('b');
+    const sp = document.createElement('span');
+    li.appendChild(b); li.appendChild(sp);
+    discList.appendChild(li);
+    discItems[d.id] = { li, b, sp };
+  });
+  function renderDisc() {
+    DISC.forEach((d) => {
+      const it = discItems[d.id], got = discovered.has(d.id);
+      it.li.classList.toggle('got', got);
+      it.b.textContent = got ? d.title : 'Not found yet';
+      it.sp.textContent = got ? d.text : d.hint;
+    });
+    $('discCount').textContent = discovered.size + ' of ' + DISC.length;
+  }
+  renderDisc();
+
+  function unlock(id) {
+    if (discovered.has(id)) return;
+    discovered.add(id);
+    store.set('bondsong.discoveries', JSON.stringify(Array.from(discovered)));
+    renderDisc();
+    const d = DISC.find((x) => x.id === id);
+    toast('Discovered: ' + d.title, d.text);
+  }
+
+  /* ================= toast ================= */
+  const toastQ = [];
+  let toastUntil = 0;
+  function toast(title, text) { toastQ.push([title, text]); }
+  function pumpToast(now) {
+    const el = $('toast');
+    if (now < toastUntil) return;
+    if (!toastQ.length) { if (!el.hidden) el.hidden = true; return; }
+    const m = toastQ.shift();
+    el.querySelector('b').textContent = m[0];
+    el.querySelector('span').textContent = m[1];
+    el.hidden = false;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    toastUntil = now + 5200;
+  }
+
+  /* ================= element tiles ================= */
+  const elBox = $('elements');
+  const tiles = [];
+  ELEMENTS.forEach((e, s) => {
+    const b = document.createElement('button');
+    b.className = 'el'; b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.style.setProperty('--c', e.color);
+    b.style.setProperty('--cdim', rgba(RGB[s], 0.32));
+    b.style.setProperty('--cbg', rgba(RGB[s], 0.1));
+    b.innerHTML = '<span class="num"></span><span class="nm"></span><span class="dot"></span>';
+    b.querySelector('.nm').textContent = e.name;
+    b.addEventListener('click', () => { selectEl(s); setTool('spray'); });
+    elBox.appendChild(b);
+    tiles.push(b);
+  });
+  function refreshTiles() {
+    tiles.forEach((b, s) => {
+      const size = S.sizeTarget[s];
+      b.querySelector('.num').textContent = fmtSize(size);
+      const d = Math.round(5 + size * 2.3);
+      const dot = b.querySelector('.dot');
+      dot.style.width = d + 'px'; dot.style.height = d + 'px';
+      b.title = ELEMENTS[s].name + ', size ' + fmtSize(size) + '. Two ' + ELEMENTS[s].name + ' atoms make a bond of length ' + fmtSize(size * 2) + '.';
+      b.setAttribute('aria-label', ELEMENTS[s].name + ', size ' + fmtSize(size));
+    });
+  }
+  function selectEl(s) {
+    state.el = s;
+    tiles.forEach((b, k) => b.setAttribute('aria-checked', k === s ? 'true' : 'false'));
+  }
+  selectEl(2);
+  refreshTiles();
+
+  /* ================= atom sizes ================= */
+  const sizeRows = $('sizeRows');
+  const sizeInputs = [];
+  const glideRef = new Float64Array(NS).fill(-1);
+  ELEMENTS.forEach((e, s) => {
+    const row = document.createElement('label');
+    row.className = 'size-row';
+    row.style.setProperty('--c', e.color);
+    row.innerHTML = '<span></span><input type="range" min="1.5" max="8" step="0.1"><output></output>';
+    row.querySelector('span').textContent = e.name;
+    const inp = row.querySelector('input'), out = row.querySelector('output');
+    inp.value = S.sizeTarget[s];
+    inp.setAttribute('aria-label', e.name + ' size');
+    out.textContent = fmtSize(+inp.value);
+    inp.addEventListener('input', () => {
+      const v = +inp.value;
+      S.sizeTarget[s] = v;
+      out.textContent = fmtSize(v);
+      refreshTiles();
+      if (glideRef[s] > 0 && Math.abs(v - glideRef[s]) >= 0.4) unlock('glide');
+    });
+    sizeRows.appendChild(row);
+    sizeInputs.push({ inp, out });
+  });
+  function syncSizeInputs() {
+    sizeInputs.forEach((o, s) => { o.inp.value = S.sizeTarget[s]; o.out.textContent = fmtSize(S.sizeTarget[s]); });
+    refreshTiles();
+  }
+  $('btnSizeReset').addEventListener('click', () => {
+    for (let s = 0; s < NS; s++) S.sizeTarget[s] = S.elements[s].base;
+    syncSizeInputs();
+  });
+
+  /* ================= popovers ================= */
+  function setupPop(btn, pop) {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = pop.hidden;
+      closePops();
+      pop.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    pop.addEventListener('click', (e) => e.stopPropagation());
+  }
+  function closePops() {
+    [['btnExp', 'expMenu'], ['btnSizes', 'sizesPop']].forEach(([b, p]) => {
+      $(p).hidden = true; $(b).setAttribute('aria-expanded', 'false');
+    });
+  }
+  setupPop($('btnExp'), $('expMenu'));
+  setupPop($('btnSizes'), $('sizesPop'));
+  document.addEventListener('click', (e) => {
+    closePops();
+    // a mouse click should not leave focus on a button, so Space keeps meaning pause
+    const btn = e.target.closest && e.target.closest('button');
+    if (btn && e.detail > 0 && btn.id !== 'btnStart') btn.blur();
+  });
+
+  /* ================= sliders ================= */
+  const tempIn = $('temp'), gravIn = $('grav'), brushIn = $('brush'), volIn = $('vol');
+  function applyTemp() {
+    S.ambient = tempFromSlider(+tempIn.value);
+    $('tempOut').textContent = kelvin(S.ambient) + ' K';
+  }
+  function applyGrav() {
+    S.gravity = +gravIn.value;
+    $('gravOut').textContent = S.gravity === 0 ? 'off' : String(S.gravity);
+  }
+  function setBrush(v) {
+    state.brush = clamp(Math.round(v), 5, 40);
+    brushIn.value = state.brush;
+    $('brushOut').textContent = String(state.brush);
+  }
+  function applyVol() {
+    const v = +volIn.value;
+    SOUND.setVolume(Math.pow(v / 100, 1.5));
+    $('volOut').textContent = v + '%';
+  }
+  tempIn.addEventListener('input', applyTemp);
+  gravIn.addEventListener('input', applyGrav);
+  brushIn.addEventListener('input', () => setBrush(+brushIn.value));
+  volIn.addEventListener('input', applyVol);
+  applyTemp(); applyGrav(); setBrush(14); applyVol();
+
+  /* ================= tools ================= */
+  const toolBtns = Array.from(document.querySelectorAll('.tool'));
+  function setTool(t) {
+    state.tool = t;
+    toolBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === t ? 'true' : 'false'));
+  }
+  toolBtns.forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
+
+  /* ================= world reset and experiments ================= */
+  let meltHist = [];
+  function sprinkle(specs, x0, y0, x1, y1) {
+    x0 = x0 === undefined ? 0.03 : x0; y0 = y0 === undefined ? 0.04 : y0;
+    x1 = x1 === undefined ? 0.97 : x1; y1 = y1 === undefined ? 0.96 : y1;
+    for (const [s, n] of specs) {
+      let placed = 0, tries = 0;
+      while (placed < n && tries < n * 60) {
+        tries++;
+        const px = (x0 + Math.random() * (x1 - x0)) * S.W, py = (y0 + Math.random() * (y1 - y0)) * S.H;
+        if (S.spawn(s, px, py, undefined, true) >= 0) placed++;
+      }
+    }
+  }
+  function resetWorld(o) {
+    S.clear();
+    S.fixtures.length = 0;
+    if (!o.keepSizes) { S.resetSizes(); syncSizeInputs(); }
+    if (o.temp !== undefined) { tempIn.value = o.temp; applyTemp(); }
+    if (o.gravity !== undefined) { gravIn.value = o.gravity; applyGrav(); }
+    S.setAllTemperature(S.ambient);
+    meltHist = [];
+    state.sceneStart = performance.now();
+  }
+  function presim(sec) { for (let t = 0; t < sec; t += 1 / 60) S.advance(1 / 60); }
+
+  const EXPERIMENTS = [
+    { name: 'First frost', text: 'Glim vapor freezing into one steady tone. Spray Coral into it and the tone becomes a chord.',
+      run() { resetWorld({ gravity: 12, temp: 20 }); S.setAllTemperature(1100); sprinkle([[1, 180]], 0.1, 0.06, 0.9, 0.94); selectEl(3); setTool('spray'); } },
+    { name: 'Minor crystal', text: 'Hot Amber and Umbra vapor cooling down. Their three bond lengths lock into one chord.',
+      run() { resetWorld({ gravity: 8, temp: 18 }); S.setAllTemperature(2600); sprinkle([[2, 70], [4, 70]]); selectEl(1); } },
+    { name: 'Glass', text: 'Amber and Coral frozen in an instant. Their sizes cannot stack neatly, so the chord shimmers. Heat a corner and listen.',
+      run() { resetWorld({ gravity: 20, temp: 6 }); S.setAllTemperature(1700); sprinkle([[2, 90], [3, 90]], 0.18, 0.35, 0.82, 0.97); presim(2.5); S.setAllTemperature(15); setTool('heat'); } },
+    { name: 'Weather machine', text: 'A furnace below, a frost above and gravity on. Matter boils, freezes and falls, and the music never settles.',
+      run() {
+        resetWorld({ gravity: 30, temp: 30 });
+        S.fixtures.push({ type: 'furnace', x: S.W / 2, y: S.H - 8, r: 60 }, { type: 'frost', x: S.W / 2, y: 12, r: 44 });
+        S.setAllTemperature(450); sprinkle([[0, 60], [2, 60], [4, 40]]);
+      } },
+    { name: 'All five', text: 'Every element cooling together. Big atoms freeze first, so the low tones settle before the high ones.',
+      run() { resetWorld({ gravity: 10, temp: 16 }); S.setAllTemperature(3400); sprinkle([[0, 45], [1, 45], [2, 40], [3, 35], [4, 30]]); } },
+    { name: 'Empty lab', text: 'Nothing but cold glass. Start from scratch.',
+      run() { resetWorld({ gravity: 8, temp: 18 }); setTool('spray'); } }
+  ];
+  const expMenu = $('expMenu');
+  EXPERIMENTS.forEach((x) => {
+    const b = document.createElement('button');
+    b.className = 'exp'; b.type = 'button'; b.setAttribute('role', 'menuitem');
+    b.innerHTML = '<b></b><span></span>';
+    b.querySelector('b').textContent = x.name;
+    b.querySelector('span').textContent = x.text;
+    b.addEventListener('click', () => { closePops(); ensureAudio(); x.run(); });
+    expMenu.appendChild(b);
+  });
+
+  /* ================= top buttons ================= */
+  function togglePause() {
+    S.paused = !S.paused;
+    const b = $('btnPause');
+    b.textContent = S.paused ? 'Resume' : 'Pause';
+    b.setAttribute('aria-pressed', S.paused ? 'true' : 'false');
+    $('pausedTag').hidden = !S.paused;
+  }
+  $('btnPause').addEventListener('click', togglePause);
+
+  $('btnClear').addEventListener('click', () => {
+    const b = $('btnClear'), now = performance.now();
+    if (state.clearArmed && now - state.clearArmed < 2600) {
+      state.clearArmed = 0; b.textContent = 'Clear'; b.classList.remove('armed');
+      resetWorld({ keepSizes: true });
+      return;
+    }
+    state.clearArmed = now;
+    b.textContent = 'Click again to clear'; b.classList.add('armed');
+    setTimeout(() => {
+      if (state.clearArmed === now) { state.clearArmed = 0; b.textContent = 'Clear'; b.classList.remove('armed'); }
+    }, 2600);
+  });
+
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  function setRecUI(on) {
+    const b = $('btnRec');
+    b.classList.toggle('rec-on', on);
+    b.textContent = on ? 'Stop 0:00' : 'Record';
+  }
+  $('btnRec').addEventListener('click', () => {
+    ensureAudio();
+    if (SOUND.recording) {
+      SOUND.stopRecording((blob, ext) => {
+        const name = 'bondsong-recording.' + ext;
+        download(blob, name);
+        toast('Recording saved', 'It downloaded as ' + name + '.');
+      });
+      setRecUI(false);
+      return;
+    }
+    if (SOUND.startRecording()) { state.recStart = performance.now(); setRecUI(true); }
+    else toast('Recording is not available', 'This browser cannot record sound from a web page.');
+  });
+
+  const intro = $('intro');
+  function openHelp() {
+    $('btnStart').textContent = SOUND.ready ? 'Back to the glass' : 'Start listening';
+    intro.hidden = false;
+    $('btnStart').focus({ preventScroll: true });
+  }
+  function closeHelp() { intro.hidden = true; }
+  $('btnHelp').addEventListener('click', openHelp);
+  $('btnStart').addEventListener('click', () => { ensureAudio(); closeHelp(); });
+  intro.addEventListener('click', (e) => { if (e.target === intro) { ensureAudio(); closeHelp(); } });
+
+  function ensureAudio() {
+    if (!SOUND.ready) {
+      if (SOUND.init()) applyVol();
+    } else SOUND.resume();
+    state.started = true;
+  }
+  document.addEventListener('pointerdown', () => { if (!SOUND.ready && intro.hidden) ensureAudio(); }, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) SOUND.suspend(); else if (SOUND.ready) SOUND.resume();
+  });
+
+  /* ================= canvas layout ================= */
+  const world = $('world'), wctx = world.getContext('2d');
+  const glass = $('glass');
+  let cssW = 300, cssH = 200, dpr = 1, scale = 3, ox = 0, oy = 0;
+
+  function layout() {
+    const r = glass.getBoundingClientRect();
+    cssW = Math.max(160, Math.floor(r.width));
+    cssH = Math.max(140, Math.floor(r.height));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    world.width = Math.round(cssW * dpr); world.height = Math.round(cssH * dpr);
+    const Wn = clamp(cssW / 3.3, 190, 420);
+    const sc = cssW / Wn;
+    S.resize(Wn, clamp(cssH / sc, 120, 560));
+    scale = Math.min(cssW / S.W, cssH / S.H);
+    ox = (cssW - S.W * scale) / 2; oy = (cssH - S.H * scale) / 2;
+    buildSprites();
+    layoutScore();
+  }
+
+  /* atom sprites: a soft halo the size of the atom, and a small bright core */
+  let halo = [], core = [];
+  function makeSprite(radiusPx, paint) {
+    const size = Math.max(2, Math.ceil(radiusPx * 2 * dpr) + 2);
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d');
+    paint(g, size / 2, radiusPx * dpr);
+    return { c, size: size / dpr };
+  }
+  function buildSprites() {
+    halo = []; core = [];
+    for (let s = 0; s < NS; s++) {
+      const r = S.radius[s] * scale;
+      const col = RGB[s];
+      halo.push(makeSprite(r * 1.18, (g, cx, R) => {
+        const gr = g.createRadialGradient(cx, cx, R * 0.3, cx, cx, R);
+        gr.addColorStop(0, rgba(col, 0.26));
+        gr.addColorStop(0.8, rgba(col, 0.09));
+        gr.addColorStop(1, rgba(col, 0));
+        g.fillStyle = gr; g.beginPath(); g.arc(cx, cx, R, 0, Math.PI * 2); g.fill();
+      }));
+      core.push(makeSprite(Math.max(1.6, r * 0.56), (g, cx, R) => {
+        const gr = g.createRadialGradient(cx - R * 0.35, cx - R * 0.38, R * 0.05, cx, cx, R);
+        gr.addColorStop(0, 'rgba(255,255,255,0.97)');
+        gr.addColorStop(0.42, rgba(lighten(col, 0.4), 1));
+        gr.addColorStop(1, rgba(col, 1));
+        g.fillStyle = gr; g.beginPath(); g.arc(cx, cx, R - 0.5, 0, Math.PI * 2); g.fill();
+      }));
+    }
+  }
+
+  /* ================= pointer input ================= */
+  function toWorld(e) {
+    const r = world.getBoundingClientRect();
+    return { x: (e.clientX - r.left - ox) / scale, y: (e.clientY - r.top - oy) / scale };
+  }
+  function fixtureAt(x, y) {
+    const grab = Math.max(9, 16 / scale);
+    for (let k = S.fixtures.length - 1; k >= 0; k--) {
+      const f = S.fixtures[k];
+      if ((f.x - x) * (f.x - x) + (f.y - y) * (f.y - y) < grab * grab) return f;
+    }
+    return null;
+  }
+  world.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.button !== 2) return;
+    ensureAudio();
+    try { world.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    const p = toWorld(e);
+    Object.assign(ptr, { down: true, erase: e.button === 2, id: e.pointerId, x: p.x, y: p.y, lastX: p.x, lastY: p.y, lastT: performance.now(), vx: 0, vy: 0, inside: true });
+    const tool = ptr.erase ? 'erase' : state.tool;
+    if (tool === 'furnace' || tool === 'frost') {
+      let f = fixtureAt(p.x, p.y);
+      if (!f) {
+        if (S.fixtures.length >= 6) S.fixtures.shift();
+        f = { type: tool, x: clamp(p.x, 0, S.W), y: clamp(p.y, 0, S.H), r: tool === 'furnace' ? 34 : 38 };
+        S.fixtures.push(f);
+      }
+      state.drag = { f, dx: f.x - p.x, dy: f.y - p.y };
+    }
+    e.preventDefault();
+  });
+  world.addEventListener('pointermove', (e) => {
+    const p = toWorld(e);
+    ptr.x = p.x; ptr.y = p.y; ptr.inside = true;
+    if (!ptr.down || e.pointerId !== ptr.id) return;
+    const now = performance.now();
+    const dt = (now - ptr.lastT) / 1000;
+    if (dt > 0.001) {
+      const ivx = (p.x - ptr.lastX) / dt, ivy = (p.y - ptr.lastY) / dt;
+      ptr.vx += (clamp(ivx, -320, 320) - ptr.vx) * 0.5;
+      ptr.vy += (clamp(ivy, -320, 320) - ptr.vy) * 0.5;
+      ptr.lastX = p.x; ptr.lastY = p.y; ptr.lastT = now;
+    }
+    if (state.drag) {
+      state.drag.f.x = clamp(p.x + state.drag.dx, 0, S.W);
+      state.drag.f.y = clamp(p.y + state.drag.dy, 0, S.H);
+    }
+  });
+  function endPointer(e) {
+    if (e && e.pointerId !== ptr.id) return;
+    ptr.down = false; ptr.erase = false; state.drag = null; ptr.id = -1;
+    if (e && e.pointerType === 'touch') ptr.inside = false;
+  }
+  world.addEventListener('pointerup', endPointer);
+  world.addEventListener('pointercancel', endPointer);
+  world.addEventListener('lostpointercapture', endPointer);
+  world.addEventListener('pointerleave', () => { if (!ptr.down) ptr.inside = false; });
+  world.addEventListener('pointerenter', () => { ptr.inside = true; });
+  world.addEventListener('contextmenu', (e) => e.preventDefault());
+  world.addEventListener('wheel', (e) => { e.preventDefault(); setBrush(state.brush + (e.deltaY > 0 ? -1 : 1)); }, { passive: false });
+
+  function applyTools(dt) {
+    if (!ptr.down) { ptr.vx *= Math.exp(-dt * 10); ptr.vy *= Math.exp(-dt * 10); return; }
+    const tool = ptr.erase ? 'erase' : state.tool;
+    const R = state.brush;
+    const hi = S.hi();
+    if (tool === 'spray') {
+      state.sprayAcc += (20 + R * 2.2) * dt;
+      let tries = 0;
+      while (state.sprayAcc >= 1 && tries < 14) {
+        tries++;
+        if (!S.canFit(state.el)) { state.sprayAcc = 0; state.fullUntil = performance.now() + 2500; break; }
+        const a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * R;
+        const i = S.spawn(state.el, ptr.x + Math.cos(a) * rr, ptr.y + Math.sin(a) * rr, undefined, true);
+        if (i >= 0) { S.vx[i] += ptr.vx * 0.4; S.vy[i] += ptr.vy * 0.4; state.sprayAcc -= 1; }
+      }
+      if (state.sprayAcc > 2) state.sprayAcc = 2;
+    } else if (tool === 'heat' || tool === 'chill') {
+      S.paint(ptr.x, ptr.y, R, tool, dt);
+      S.thermalize(ptr.x, ptr.y, R, 5, dt);
+    } else if (tool === 'push') {
+      const k = 1 - Math.exp(-7 * dt);
+      for (let i = 0; i < hi; i++) {
+        if (!S.alive[i]) continue;
+        const dx = S.x[i] - ptr.x, dy = S.y[i] - ptr.y, d2 = dx * dx + dy * dy;
+        if (d2 > R * R) continue;
+        const w = 1 - d2 / (R * R);
+        S.vx[i] += (ptr.vx - S.vx[i]) * k * w;
+        S.vy[i] += (ptr.vy - S.vy[i]) * k * w;
+      }
+    } else if (tool === 'erase') {
+      let any = false;
+      for (let i = 0; i < hi; i++) {
+        if (!S.alive[i]) continue;
+        const dx = S.x[i] - ptr.x, dy = S.y[i] - ptr.y;
+        if (dx * dx + dy * dy < R * R) { S.kill(i); any = true; }
+      }
+      for (let k = S.fixtures.length - 1; k >= 0; k--) {
+        const f = S.fixtures[k];
+        if ((f.x - ptr.x) * (f.x - ptr.x) + (f.y - ptr.y) * (f.y - ptr.y) < R * R) { S.fixtures.splice(k, 1); any = true; }
+      }
+      if (any) state.lastErase = performance.now();
+    }
+  }
+
+  /* ================= keyboard ================= */
+  const keyTools = { s: 'spray', h: 'heat', c: 'chill', p: 'push', e: 'erase', f: 'furnace', i: 'frost' };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!intro.hidden) { closeHelp(); return; }
+      closePops(); return;
+    }
+    if (!intro.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    const tg = e.target;
+    if (tg && tg.tagName === 'INPUT' && tg.type !== 'range') return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k >= '1' && k <= '5') { selectEl(+k - 1); setTool('spray'); }
+    else if (keyTools[k]) setTool(keyTools[k]);
+    else if (k === ' ' && (!tg || tg === document.body || tg === world || tg.type === 'range')) { e.preventDefault(); togglePause(); }
+  });
+
+  /* ================= drawing: the glass ================= */
+  const uiFont = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  const fieldCanvas = document.createElement('canvas');
+  const fctx = fieldCanvas.getContext('2d');
+  const midCanvas = document.createElement('canvas');
+  const mctx = midCanvas.getContext('2d');
+  let fieldImg = null;
+
+  function drawField(c) {
+    const f = S.field();
+    if (fieldCanvas.width !== f.FW || fieldCanvas.height !== f.FH || !fieldImg) {
+      fieldCanvas.width = f.FW; fieldCanvas.height = f.FH;
+      fieldImg = fctx.createImageData(f.FW, f.FH);
+    }
+    const d = fieldImg.data, T = f.T;
+    for (let i = 0; i < f.FW * f.FH; i++) {
+      const v = T[i];
+      let r = 0, g = 0, b = 0, a = 0;
+      if (v < 260) { const u = Math.pow((260 - v) / 255, 0.8); r = 70; g = 175; b = 255; a = 0.36 * u; }
+      else if (v > 650) { const u = Math.min(1, (v - 650) / 3600); r = 255; g = 86 + 130 * u; b = 40 + 70 * u; a = 0.08 + 0.42 * Math.pow(u, 0.7); }
+      const o = i * 4;
+      d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = a * 255;
+    }
+    fctx.putImageData(fieldImg, 0, 0);
+    // two smooth upscaling steps so the heat looks like a glow, not a grid
+    const MW = f.FW * 5, MH = f.FH * 5;
+    if (midCanvas.width !== MW || midCanvas.height !== MH) { midCanvas.width = MW; midCanvas.height = MH; }
+    mctx.clearRect(0, 0, MW, MH);
+    mctx.imageSmoothingEnabled = true; mctx.imageSmoothingQuality = 'high';
+    mctx.drawImage(fieldCanvas, 0, 0, MW, MH);
+    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.drawImage(midCanvas, 0, 0, MW, MH, ox, oy, f.FW * f.FCELL * scale, f.FH * f.FCELL * scale);
+  }
+
+  function drawFixtures(c) {
+    for (const f of S.fixtures) {
+      const sx = ox + f.x * scale, sy = oy + f.y * scale, R = f.r * scale;
+      const hot = f.type === 'furnace';
+      const col = hot ? [255, 122, 61] : [99, 210, 255];
+      const g = c.createRadialGradient(sx, sy, 0, sx, sy, R);
+      g.addColorStop(0, rgba(col, hot ? 0.3 : 0.24));
+      g.addColorStop(1, rgba(col, 0));
+      c.fillStyle = g; c.beginPath(); c.arc(sx, sy, R, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = rgba(col, 0.95); c.lineWidth = 1.6;
+      c.beginPath();
+      if (hot) {
+        c.arc(sx, sy, 7, 0, Math.PI * 2);
+        for (let k = 0; k < 8; k++) {
+          const a = k * Math.PI / 4;
+          c.moveTo(sx + Math.cos(a) * 10, sy + Math.sin(a) * 10);
+          c.lineTo(sx + Math.cos(a) * 13.5, sy + Math.sin(a) * 13.5);
+        }
+      } else {
+        for (let k = 0; k <= 6; k++) {
+          const a = k * Math.PI / 3 - Math.PI / 2;
+          const px = sx + Math.cos(a) * 10, py = sy + Math.sin(a) * 10;
+          if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.moveTo(sx, sy - 5); c.lineTo(sx, sy + 5);
+      }
+      c.stroke();
+    }
+  }
+
+  const SEGMAX = 2400;
+  const segBuf = [], segN = new Int32Array(NT * 2);
+  for (let k = 0; k < NT * 2; k++) segBuf.push(new Float32Array(SEGMAX * 4));
+  const flashI = new Int32Array(600), flashJ = new Int32Array(600), flashT = new Uint8Array(600), flashL = new Float32Array(600);
+
+  function drawBondsAndAtoms(c, dt) {
+    const hi = S.hi(), SL = S.SLOTS, bP = S.bP, bA = S.bA, bL = S.bL, sp = S.sp, X = S.x, Y = S.y, alive = S.alive;
+    // halos
+    for (let i = 0; i < hi; i++) {
+      if (!alive[i]) continue;
+      const h = halo[sp[i]];
+      c.drawImage(h.c, ox + X[i] * scale - h.size / 2, oy + Y[i] * scale - h.size / 2, h.size, h.size);
+    }
+    // bonds, batched by type and by locked or not
+    segN.fill(0);
+    let fN = 0;
+    const decay = Math.exp(-dt * 3.2);
+    for (let i = 0; i < hi; i++) {
+      if (!alive[i]) continue;
+      const base = i * SL;
+      for (let k = 0; k < SL; k++) {
+        const idx = base + k, j = bP[idx];
+        if (j < 0) continue;
+        const t = S.typeOf[sp[i] * NS + sp[j]];
+        const bi = t * 2 + (bA[idx] > 0.5 ? 1 : 0);
+        const n = segN[bi];
+        if (n < SEGMAX) {
+          const b = segBuf[bi], o = n * 4;
+          b[o] = X[i]; b[o + 1] = Y[i]; b[o + 2] = X[j]; b[o + 3] = Y[j];
+          segN[bi] = n + 1;
+        }
+        if (bL[idx] > 0.03) {
+          if (fN < 600) { flashI[fN] = i; flashJ[fN] = j; flashT[fN] = t; flashL[fN] = bL[idx]; fN++; }
+          bL[idx] *= decay;
+        } else bL[idx] = 0;
+      }
+    }
+    c.lineCap = 'round';
+    const wLock = Math.max(1.1, scale * 0.32), wLoose = Math.max(0.7, scale * 0.2);
+    for (let bi = 0; bi < NT * 2; bi++) {
+      const n = segN[bi];
+      if (!n) continue;
+      const t = bi >> 1, locked = bi & 1;
+      c.strokeStyle = rgba(typeRGB[t], locked ? 0.72 : 0.28);
+      c.lineWidth = locked ? wLock : wLoose;
+      c.beginPath();
+      const b = segBuf[bi];
+      for (let q = 0; q < n; q++) {
+        const o = q * 4;
+        c.moveTo(ox + b[o] * scale, oy + b[o + 1] * scale);
+        c.lineTo(ox + b[o + 2] * scale, oy + b[o + 3] * scale);
+      }
+      c.stroke();
+    }
+    if (fN) {
+      c.globalCompositeOperation = 'lighter';
+      c.lineWidth = Math.max(2, scale * 0.75);
+      for (let q = 0; q < fN; q++) {
+        c.strokeStyle = rgba(typeLight[flashT[q]], Math.min(1, flashL[q]));
+        c.beginPath();
+        c.moveTo(ox + X[flashI[q]] * scale, oy + Y[flashI[q]] * scale);
+        c.lineTo(ox + X[flashJ[q]] * scale, oy + Y[flashJ[q]] * scale);
+        c.stroke();
+      }
+      c.globalCompositeOperation = 'source-over';
+    }
+    // motion streaks for fast free atoms
+    c.lineWidth = Math.max(1, scale * 0.5);
+    for (let s = 0; s < NS; s++) {
+      c.strokeStyle = rgba(RGB[s], 0.28);
+      c.beginPath();
+      let any = false;
+      for (let i = 0; i < hi; i++) {
+        if (!alive[i] || sp[i] !== s || S.bc[i] > 0) continue;
+        const vx = S.vx[i], vy = S.vy[i];
+        if (vx * vx + vy * vy < 1600) continue;
+        const sx = ox + X[i] * scale, sy = oy + Y[i] * scale;
+        c.moveTo(sx, sy); c.lineTo(sx - vx * 0.045 * scale, sy - vy * 0.045 * scale);
+        any = true;
+      }
+      if (any) c.stroke();
+    }
+    // cores
+    for (let i = 0; i < hi; i++) {
+      if (!alive[i]) continue;
+      const h = core[sp[i]];
+      c.drawImage(h.c, ox + X[i] * scale - h.size / 2, oy + Y[i] * scale - h.size / 2, h.size, h.size);
+    }
+  }
+
+  function drawCursor(c) {
+    if (!ptr.inside) return;
+    const tool = ptr.erase ? 'erase' : state.tool;
+    const sx = ox + ptr.x * scale, sy = oy + ptr.y * scale;
+    let R = state.brush * scale;
+    let col = 'rgba(230,234,255,0.55)';
+    let dash = false;
+    if (tool === 'spray') col = rgba(RGB[state.el], 0.7);
+    else if (tool === 'heat') col = 'rgba(255,122,61,0.85)';
+    else if (tool === 'chill') col = 'rgba(99,210,255,0.85)';
+    else if (tool === 'erase') { col = 'rgba(255,126,142,0.8)'; dash = true; }
+    else if (tool === 'push') dash = true;
+    else if (tool === 'furnace' || tool === 'frost') { R = (tool === 'furnace' ? 34 : 38) * scale; col = tool === 'furnace' ? 'rgba(255,122,61,0.45)' : 'rgba(99,210,255,0.45)'; dash = true; }
+    c.save();
+    c.strokeStyle = col; c.lineWidth = 1.2;
+    if (dash) c.setLineDash([4, 4]);
+    c.beginPath(); c.arc(sx, sy, R, 0, Math.PI * 2); c.stroke();
+    c.restore();
+    if (ptr.x >= 0 && ptr.x <= S.W && ptr.y >= 0 && ptr.y <= S.H) {
+      c.font = '12px ' + uiFont;
+      c.fillStyle = 'rgba(200,208,245,0.85)';
+      const label = kelvin(S.sampleT(ptr.x, ptr.y)) + ' K';
+      const lx = sx + R * 0.72 + 6, ly = sy - R * 0.72 - 4;
+      c.fillText(label, Math.min(lx, cssW - 44), Math.max(14, ly));
+    }
+  }
+
+  function render(dt) {
+    const c = wctx;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = '#090D22';
+    c.fillRect(0, 0, cssW, cssH);
+    c.fillStyle = '#0E1533';
+    c.fillRect(ox, oy, S.W * scale, S.H * scale);
+    c.save();
+    c.beginPath(); c.rect(ox, oy, S.W * scale, S.H * scale); c.clip();
+    drawField(c);
+    drawFixtures(c);
+    drawBondsAndAtoms(c, dt);
+    c.restore();
+    drawCursor(c);
+  }
+
+  /* ================= drawing: the score strip ================= */
+  const score = $('score'), sctx = score.getContext('2d');
+  let sW = 300, sH = 80, sAcc = 0;
+  function layoutScore() {
+    const r = score.parentElement.getBoundingClientRect();
+    sW = Math.max(100, Math.floor(r.width)); sH = Math.max(40, Math.floor(r.height));
+    score.width = Math.round(sW * dpr); score.height = Math.round(sH * dpr);
+  }
+  const LO = Math.log(80), HIF = Math.log(2700);
+  const yOf = (f) => clamp(sH - 7 - (Math.log(f) - LO) / (HIF - LO) * (sH - 14), 3, sH - 3);
+  function drawScore(dt) {
+    sAcc += dt * 30;
+    const shift = Math.floor(sAcc);
+    if (shift > 0) {
+      sAcc -= shift;
+      sctx.setTransform(1, 0, 0, 1, 0, 0);
+      sctx.globalCompositeOperation = 'copy';
+      sctx.drawImage(score, -Math.round(shift * dpr), 0);
+      sctx.globalCompositeOperation = 'source-over';
+    }
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = Math.max(1, shift), x0 = sW - w;
+    if (shift > 0) {
+      for (let t = 0; t < NT; t++) {
+        const g = view.g[t];
+        if (g < 0.003) continue;
+        const th = 1.3 + view.det[t] / 4.5;
+        sctx.fillStyle = rgba(typeRGB[t], Math.min(0.95, 0.18 + g * 6));
+        sctx.fillRect(x0, yOf(view.f[t]) - th / 2, w, th);
+      }
+      if (view.wind > 0.004) {
+        sctx.fillStyle = rgba([255, 140, 90], Math.min(0.22, view.wind * 4));
+        sctx.fillRect(x0, 0, w, 3 + view.wind * 180);
+      }
+    }
+    for (let k = 0; k < view.playedN; k++) {
+      const p = view.played[k];
+      if (p.kind === 1) {
+        sctx.fillStyle = rgba(typeLight[p.t], 0.95);
+        sctx.beginPath(); sctx.arc(sW - 3, yOf(p.f), 1.9, 0, Math.PI * 2); sctx.fill();
+      } else if (p.kind === 2) {
+        sctx.fillStyle = 'rgba(255,122,61,0.85)';
+        sctx.fillRect(sW - 4, yOf(p.f) - 1, 2, 2);
+      } else {
+        sctx.fillStyle = 'rgba(205,214,255,0.4)';
+        sctx.fillRect(sW - 4, 3 + Math.random() * 12, 1.5, 1.5);
+      }
+    }
+  }
+
+  /* ================= side panel ================= */
+  const bondList = $('bondList');
+  const bondRows = [];
+  for (let t = 0; t < NT; t++) {
+    const li = document.createElement('li');
+    const a = ELEMENTS[S.typeA[t]], b = ELEMENTS[S.typeB[t]];
+    li.style.setProperty('--a', a.color); li.style.setProperty('--b', b.color);
+    li.innerHTML = '<span class="pair"><i></i><i></i></span><span class="bname"></span><span class="blen"></span><span class="meter"><b></b></span><span class="bstate"></span>';
+    li.querySelector('.bname').textContent = a.name + ' + ' + b.name;
+    li.hidden = true;
+    bondList.appendChild(li);
+    bondRows.push({ li, len: li.querySelector('.blen'), meter: li.querySelector('.meter b'), st: li.querySelector('.bstate'), lastLen: -1, lastState: '' });
+  }
+  const phaseBar = document.querySelectorAll('.phase .bar i');
+  const phaseText = $('phaseText');
+  const hintEl = $('hint');
+  let hintMsg = '';
+
+  function updateUI(now) {
+    let any = false;
+    for (let t = 0; t < NT; t++) {
+      const r = bondRows[t], g = view.g[t];
+      const show = g > 0.0035;
+      if (r.li.hidden === show) r.li.hidden = !show;
+      if (!show) continue;
+      any = true;
+      const L = S.typeLength(t);
+      if (Math.abs(L - r.lastLen) > 0.01) {
+        r.lastLen = L;
+        r.len.textContent = 'length ' + fmtSize(L);
+        r.li.style.order = String(Math.round(L * 100));
+      }
+      r.meter.style.width = clamp(g / 0.15 * 140, 4, 100).toFixed(0) + '%';
+      const det = view.det[t];
+      const word = det < 3 ? 'steady' : det < 19 ? 'shimmering' : 'wobbling';
+      if (word !== r.lastState) {
+        r.lastState = word;
+        r.st.textContent = word;
+        r.st.className = 'bstate' + (word === 'shimmering' ? ' shimmer' : word === 'wobbling' ? ' wobble' : '');
+      }
+    }
+    $('bondQuiet').hidden = any;
+
+    const n = S.count(), st = S.stats;
+    const pS = n ? st.solid / n : 0, pL = n ? st.liquid / n : 0, pG = n ? st.gas / n : 0;
+    phaseBar[0].style.width = (pS * 100) + '%';
+    phaseBar[1].style.width = (pL * 100) + '%';
+    phaseBar[2].style.width = (pG * 100) + '%';
+    phaseText.textContent = n ? 'Solid ' + Math.round(pS * 100) + '%   Liquid ' + Math.round(pL * 100) + '%   Gas ' + Math.round(pG * 100) + '%   ' + n + ' atoms' : 'No atoms yet';
+
+    if (SOUND.recording) {
+      const s = Math.floor((now - state.recStart) / 1000);
+      $('btnRec').textContent = 'Stop ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    const msg = now < state.fullUntil ? 'The glass is full. Erase some atoms to make room.' : hintFor();
+    if (msg !== hintMsg) { hintMsg = msg; hintEl.textContent = msg; }
+    hintEl.style.opacity = $('toast').hidden ? '1' : '0';
+  }
+
+  function hintFor() {
+    const n = S.count(), st = S.stats;
+    if (!SOUND.ready) return 'Press Start listening, or click the glass, to hear it.';
+    if (n === 0) return 'Pick an element below, then drag on the glass to spray atoms.';
+    if (st.solid / n < 0.1 && (st.gas + st.liquid) / n > 0.6) return 'These atoms are too hot to freeze. Use Chill, or turn down Room temperature.';
+    if (!discovered.has('crystal')) return 'Keep them cold and they lock into a crystal.';
+    if (!discovered.has('alloy')) {
+      const other = state.el !== 1 ? ELEMENTS[state.el].name : 'Coral';
+      return 'Now spray ' + other + ' into the crystal and listen for the new tones.';
+    }
+    if (!discovered.has('meltdown')) return 'Heat part of the crystal and listen to the chord wobble and crackle.';
+    if (!discovered.has('weather')) return 'Put a Furnace low and a Frost high, with gravity up, and let it run.';
+    if (!discovered.has('glide')) return 'Open Atom sizes and slowly resize an element while it is frozen.';
+    return '';
+  }
+
+  /* ================= discovery checks ================= */
+  let weatherTime = 0, boilTime = 0, glassTime = 0;
+  function checkDiscoveries(dt, now) {
+    const st = S.stats, n = S.count();
+    if (!n) { meltHist = []; return; }
+    if (!intro.hidden || !SOUND.ready) return;
+    const settled = now - state.sceneStart > 4000;
+    const cl = S.clusters();
+    let glassy = false;
+    if (st.locked >= 1) unlock('bond');
+    const big = cl[0];
+    if (big && big.size >= 24 && big.order >= 0.85) unlock('crystal');
+    if (SOUND.cascadeCount() >= 6) unlock('cascade');
+    for (let k = 0; k < cl.length && k < 12; k++) {
+      const c = cl[k];
+      if (c.size >= 10) {
+        let spc = 0, sp4 = 0, tps = 0;
+        for (let s = 0; s < NS; s++) { if (c.sp[s] >= 3) spc++; if (c.sp[s] >= 4) sp4++; }
+        for (let t = 0; t < NT; t++) if (c.types[t] >= 3) tps++;
+        if (spc >= 2 && tps >= 3) unlock('alloy');
+        if (sp4 >= 3) unlock('triple');
+      }
+      let maxSp = 0, mixed = 0;
+      for (let s = 0; s < NS; s++) { if (c.sp[s] > maxSp) maxSp = c.sp[s]; if (c.sp[s] >= 8) mixed++; }
+      if (c.size >= 30 && maxSp === c.size && c.order >= 0.95 && c.temp < 240 && c.strainStd < 0.008) unlock('pure');
+      if (c.size >= 40 && mixed >= 2 && c.order >= 0.92 && c.temp < 200 && c.strainStd > 0.029) glassy = true;
+    }
+    // meltdown: lots of locked bonds lost to heat, not to the eraser
+    meltHist.push([now, st.locked]);
+    while (meltHist.length && now - meltHist[0][0] > 8000) meltHist.shift();
+    let peak = 0;
+    for (const h of meltHist) if (h[1] > peak) peak = h[1];
+    if (settled && peak >= 50 && st.locked < peak * 0.5 && (st.liquid + st.gas) / n > 0.4 && now - state.lastErase > 8000) unlock('meltdown');
+    if (n >= 30 && st.solid / n <= 0.03 && st.gas / n >= 0.45 && !S.paused) boilTime += dt; else boilTime = 0;
+    if (settled && boilTime > 2) unlock('boil');
+    // bass freezes first
+    for (let b = 0; b < NS; b++) for (let s = 0; s < NS; s++) {
+      if (S.elements[b].size < S.elements[s].size + 2) continue;
+      const nb = S.spCount[b], ns = S.spCount[s];
+      if (nb < 12 || ns < 12) continue;
+      if (settled && st.solidBySp[b] / nb >= 0.55 && st.solidBySp[s] / ns <= 0.12) unlock('bassfirst');
+    }
+    // weather machine
+    let hasF = false, hasI = false;
+    for (const f of S.fixtures) { if (f.type === 'furnace') hasF = true; else hasI = true; }
+    if (hasF && hasI && n >= 40 && st.gas / n >= 0.05 && st.solid / n >= 0.15 && !S.paused) weatherTime += dt; else weatherTime = 0;
+    if (weatherTime >= 8) unlock('weather');
+    if (glassy && !S.paused) glassTime += dt; else glassTime = 0;
+    if (glassTime >= 4) unlock('glass');
+    let five = 0;
+    for (let s = 0; s < NS; s++) if (st.lockedBySp[s] >= 8) five++;
+    if (five === NS) unlock('spectrum');
+    // glide reference: remember a size once that element is solidly frozen
+    for (let s = 0; s < NS; s++) {
+      if (st.lockedBySp[s] >= 20) { if (glideRef[s] < 0) glideRef[s] = S.sizeTarget[s]; }
+      else glideRef[s] = -1;
+    }
+  }
+
+  /* ================= main loop ================= */
+  let last = performance.now(), uiT = 0, discT = 0, spriteKey = '';
+  function onPlayed(slot) { if (slot >= 0) S.bL[slot] = 1; }
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    applyTools(dt);
+    const simDt = S.advance(dt);
+    let key = '';
+    for (let s = 0; s < NS; s++) key += S.elements[s].size.toFixed(2) + ',';
+    if (key !== spriteKey) { spriteKey = key; buildSprites(); }
+    SOUND.update(S, dt);
+    if (simDt > 0) SOUND.events(S, simDt, onPlayed);
+    else view.playedN = 0;
+    render(dt);
+    drawScore(dt);
+    uiT += dt;
+    if (uiT > 0.12) { uiT = 0; updateUI(now); }
+    discT += dt;
+    if (discT > 0.2) { checkDiscoveries(discT, now); discT = 0; }
+    pumpToast(now);
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= go ================= */
+  layout();
+  if (window.ResizeObserver) new ResizeObserver(() => layout()).observe(glass);
+  else window.addEventListener('resize', layout);
+  EXPERIMENTS[0].run();
+  setTool('spray');
+  requestAnimationFrame((t) => { last = t; frame(t); });
+  $('btnStart').focus({ preventScroll: true });
+
+  /* hooks for automated checks */
+  window.__bondsong = {
+    S, SOUND, EXPERIMENTS, unlock, discovered, setTool, selectEl,
+    toPage(x, y) { const r = world.getBoundingClientRect(); return { x: r.left + ox + x * scale, y: r.top + oy + y * scale }; }
+  };
+})();
+
+</script>
+</body>
+</html>
