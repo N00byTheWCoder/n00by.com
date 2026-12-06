@@ -124,6 +124,7 @@ nav a:hover::after{transform:scaleX(1);transform-origin:left}
 .b-gore{background:var(--warn);color:#fff}
 .b-new{background:var(--amber);color:#1a1206}
 .b-hor{background:#e9e3d2;color:#111}
+.b-4d{background:#6b55ff;color:#fff}
 .b-soon{background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
 
 .art-meat{background:radial-gradient(circle at 70% 30%,#7a0010 0,#2a0006 55%,#0d0002 100%)}
@@ -143,6 +144,10 @@ nav a:hover::after{transform:scaleX(1);transform-origin:left}
 .art-4d::before{content:"";position:absolute;width:110px;height:110px;left:50%;top:40%;margin:-55px 0 0 -55px;border:2px solid #8f7bff;box-shadow:0 0 22px #6b55ff;animation:rot4 14s linear infinite}
 .art-4d::after{content:"";position:absolute;width:58px;height:58px;left:50%;top:40%;margin:-29px 0 0 -29px;border:2px solid #4fe3ff;box-shadow:0 0 18px #4fe3ff;animation:rot4 9s linear infinite reverse}
 @keyframes rot4{to{transform:rotate(360deg)}}
+.art-dread{background:linear-gradient(180deg,#12061a 0%,#3a0d2a 45%,#c2411c 82%,#ffb347 100%)}
+.art-dread::before{content:"";position:absolute;left:50%;bottom:-70px;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(circle,#ffe08a 0,#ff9a3c 45%,transparent 70%);opacity:.9}
+.art-dread::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:#0a0410;clip-path:polygon(0 100%,0 55%,8% 40%,14% 58%,22% 30%,27% 30%,27% 18%,31% 18%,31% 30%,35% 30%,40% 52%,48% 45%,56% 60%,64% 35%,70% 50%,76% 28%,79% 28%,79% 12%,82% 4%,85% 12%,85% 28%,88% 28%,93% 48%,100% 40%,100% 100%)}
+.t-dread{color:#ffe7d0;letter-spacing:1px!important}
 .art-soon{background:
   repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 12px,transparent 12px 24px),
   linear-gradient(160deg,#161922,#0c0e13)}
@@ -306,8 +311,8 @@ body.keis::after{content:"";position:fixed;inset:0;z-index:75;pointer-events:non
 
   <div class="wrap">
     <div class="stats">
-      <div class="stat rv"><b data-count="3">0</b><span>games you can play now</span></div>
-      <div class="stat rv" style="--d:.1s"><b data-count="12">0</b><span>more on the way</span></div>
+      <div class="stat rv"><b data-count="4">0</b><span>games you can play now</span></div>
+      <div class="stat rv" style="--d:.1s"><b data-count="11">0</b><span>more on the way</span></div>
       <div class="stat rv" style="--d:.2s"><b>$0</b><span>to play any of them</span></div>
     </div>
 
@@ -379,17 +384,20 @@ body.keis::after{content:"";position:fixed;inset:0;z-index:75;pointer-events:non
    To add a game: put its folder in games/, then add an entry here.
    Anything after the real games fills up as "Coming soon" slots. */
 const GAMES = [
+  { title:"Dreadmarch", short:"DREADMARCH", art:"art-dread", tclass:"t-dread", badge:["New","b-new"],
+    text:"A reverse tower defense where you are the Dark Lord. Summon the minions, break the hero and his towers, and win before the sun comes up.",
+    tags:["Strategy","4 realms","Cutscenes","Spells"], href:"games/dreadmarch/" },
   { title:"Odyssey 9: The Jupiter Incident", short:"ODYSSEY 9", art:"art-o9", tclass:"t-o9", badge:["Horror","b-hor"],
     text:"A PS1-style first-person horror story inspired by the 2011 Jupiter internet legend. Five crew, one ship, and the Keis. They only move when nobody is watching.",
     tags:["Story","3 endings","Jump scares","PC + phone"], href:"games/odyssey-9/" },
   { title:"Meatgrinder", short:"MEATGRINDER", art:"art-meat", badge:["Gore","b-gore"],
     text:"A wave-based hack-and-slash with full dismemberment. Chainsaws, scythes, meat hooks and a lot of blood.",
     tags:["Action","Waves","Graphic gore","PC + phone"], href:"games/meatgrinder/", gore:true },
-  { title:"ANA: The Fourth Direction", short:"ANA", art:"art-4d", badge:["New","b-new"],
+  { title:"ANA: The Fourth Direction", short:"ANA", art:"art-4d", badge:["4D","b-4d"],
     text:"You wake up and reach into your closet while the door is still shut. You're a 4D person in a 3D world. Travel through Hyperspace, your hometown, Flatland, Lineland and Pointland. Whatever you do, don't go to 0D.",
     tags:["Exploration","5 dimensions","3 save slots"], href:"games/ana/" },
 ];
-const PLACEHOLDERS = 12;
+const PLACEHOLDERS = 11;
 
 const grid=document.getElementById('grid');
 const pad=n=>String(n).padStart(2,'0');
@@ -481,6 +489,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')gate.classList.remove('on');}
    Newest first. date is optional. tag can be "release", "update" or "" */
 const DEVLOG = [
   { date:"Dec 5, 2026", title:"n00by.com is live", text:"The site is up! All my games in one place, plus a YouTube and a Discord. 12 locked slots are waiting for new games.", tag:"update" },
+  { title:"Dreadmarch", text:"You are the Dark Lord. Summon goblins, skeletons, golems and more, cast spells, and take down the hero across four realms before dawn.", tag:"release" },
   { title:"ANA: The Fourth Direction", text:"You're a 4D person in a 3D world. Five dimensions to explore, three save slots, and one place you should never go.", tag:"release" },
   { title:"Meatgrinder", text:"A wave-based hack-and-slash with full dismemberment. Very gory.", tag:"release" },
   { title:"Odyssey 9: The Jupiter Incident", text:"A PS1-style horror story game about the 2011 Jupiter legend. Three endings to find.", tag:"release" },
