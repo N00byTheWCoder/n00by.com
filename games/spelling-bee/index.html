@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFC21A">
+<title>Spelling Bee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<style>
+:root{
+  --ink:#2A1A0A;
+  --honey:#FFC21A;
+  --honey-2:#F2A500;
+  --wax:#FFF4D1;
+  --paper:#FFFFFF;
+  --leaf:#28B24B;
+  --berry:#E23B3F;
+  --sky:#2F8CFF;
+  --muted:#735E40;
+  --display:"Lilita One","Arial Rounded MT Bold","Arial Black",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);
+  font:700 16px/1.45 var(--body);
+  background-color:var(--honey);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23E89B00' stroke-opacity='.45' stroke-width='2'/%3E%3C/svg%3E");
+  background-size:56px 100px;
+  -webkit-tap-highlight-color:transparent;
+}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-weight:400}
+
+/* ---------- layout ---------- */
+.screen{min-height:100vh;min-height:100dvh;padding:clamp(14px,3vw,28px) clamp(12px,3vw,28px) 44px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:clamp(16px,3vw,26px);width:min(100%,720px)}
+.topbar{width:min(100%,980px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.topbar>:last-child{justify-self:end}
+.stroke-title{margin:0;font:400 clamp(1.7rem,4.4vw,2.4rem)/1 var(--display);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);text-align:center}
+
+/* ---------- buttons ---------- */
+.btn{
+  --bg:#fff;--fg:var(--ink);
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:.45em;
+  border:3px solid var(--ink);background:var(--bg);color:var(--fg);
+  font:400 1.15rem/1.1 var(--display);letter-spacing:.01em;
+  padding:.55em 1.1em;border-radius:14px;box-shadow:0 5px 0 var(--ink);
+  cursor:pointer;transition:transform .07s ease,box-shadow .07s ease;user-select:none;-webkit-user-select:none
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 0 var(--ink)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:0 5px 0 var(--ink)}
+.btn:focus-visible,.qc:focus-visible,.seg button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.btn.go{--bg:var(--leaf);--fg:#fff;text-shadow:0 2px 0 rgba(42,26,10,.35)}
+.btn.blue{--bg:var(--sky);--fg:#fff;text-shadow:0 2px 0 rgba(42,26,10,.35)}
+.btn.big{font-size:1.55rem;padding:.6em 1.2em;border-radius:18px;box-shadow:0 7px 0 var(--ink)}
+.btn.big:active{box-shadow:0 1px 0 var(--ink);transform:translateY(6px)}
+.btn.small{font-size:1rem;padding:.42em .85em;border-radius:12px;box-shadow:0 4px 0 var(--ink)}
+.btn.small:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+
+/* ---------- form bits ---------- */
+.text-input{font:800 1.15rem/1.2 var(--body);background:var(--wax);border:3px solid var(--ink);border-radius:14px;padding:.55em .75em;outline:none;min-width:0}
+.text-input:focus{border-color:var(--sky);box-shadow:0 0 0 4px rgba(47,140,255,.25)}
+.seg{display:inline-flex;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.seg button{border:0;background:transparent;padding:.42em .9em;font:400 1.02rem/1.1 var(--display);cursor:pointer}
+.seg button+button{border-left:3px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--honey)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:.22em .85em;font-weight:900;font-size:.95rem;box-shadow:0 3px 0 var(--ink);white-space:nowrap}
+.chip.tier{background:var(--c,#fff);color:#fff;font:400 1.05rem/1.2 var(--display);-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill}
+
+/* ---------- home ---------- */
+#screen-home{justify-content:center;gap:30px}
+.logo{margin:0;text-align:center;font:400 clamp(3.4rem,12vw,6.8rem)/.92 var(--display);color:#fff;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;text-shadow:0 10px 0 var(--ink);transform:rotate(-3deg);letter-spacing:.01em}
+.logo span{display:block}
+.logo span+span{transform:translateX(.35em)}
+.tagline{margin:18px 0 0;text-align:center;font-weight:900;font-size:1.08rem}
+.home-panel{width:min(100%,450px);display:flex;flex-direction:column;gap:12px}
+.field-label{font-weight:900}
+.name-row{display:flex;gap:10px}
+.name-row .text-input{flex:1}
+.field-note{margin:-4px 0 0;min-height:1.2em;color:var(--berry);font-weight:800;font-size:.92rem}
+.mode-buttons{display:grid;gap:16px;margin-top:4px}
+.home-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.notice{width:min(100%,450px);margin:0;background:var(--ink);color:var(--wax);border-radius:16px;padding:10px 14px;font-weight:800;font-size:.92rem;text-align:center}
+
+/* ---------- honeycomb board ---------- */
+.board{--hw:120px;display:flex;flex-direction:column;align-items:center;width:100%;padding:4px 0 16px}
+.board .row{display:flex;justify-content:center;gap:calc(var(--hw)*.05)}
+.board .row+.row{margin-top:calc(var(--hw)*-.30)}
+.hex{position:relative;flex:none;width:var(--hw);height:calc(var(--hw)*1.2075);border:0;padding:0;background:none;cursor:pointer;color:#fff;transition:transform .12s ease}
+.hex svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.shade{fill:var(--ink)}
+.ring{fill:none;stroke:transparent;stroke-width:18;stroke-linejoin:round}
+.face{stroke:var(--ink);stroke-width:5;stroke-linejoin:round}
+.hex .lbl{position:absolute;left:9%;right:9%;top:21%;bottom:27%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;pointer-events:none}
+.hex .nm{font:400 calc(var(--hw)*.148)/1 var(--display);-webkit-text-stroke:calc(var(--hw)*.04) var(--ink);paint-order:stroke fill;letter-spacing:.01em}
+.hex .bl{font:900 max(9.5px,calc(var(--hw)*.082))/1.1 var(--body);color:var(--ink);background:rgba(255,255,255,.86);border-radius:999px;padding:.18em .55em}
+.hex .rec{font:900 max(9px,calc(var(--hw)*.074))/1 var(--body);background:var(--ink);color:var(--honey);border-radius:999px;padding:.28em .6em}
+.hex.dark .nm{color:var(--honey);-webkit-text-stroke:0}
+.hex.dark .ring{stroke:var(--ink);stroke-width:11}
+.hex.dark .face{stroke:var(--honey);stroke-width:4}
+.hex:hover:not(:disabled){transform:translateY(-4px)}
+.hex:active:not(:disabled){transform:translateY(3px)}
+.hex:focus-visible{outline:none}
+.hex:disabled{cursor:default}
+.hex.sel{transform:translateY(-6px)}
+.hex.sel .ring{stroke:#fff;stroke-width:18}
+.hex:focus-visible .ring{stroke:var(--sky);stroke-width:18}
+.hex .votes{position:absolute;top:4%;right:2%;min-width:2em;height:2em;padding:0 .35em;border-radius:999px;background:var(--ink);color:#fff;border:2px solid #fff;font:900 .85rem/1.75em var(--body);text-align:center}
+.board.intro .hex{animation:hexIn .42s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*38ms)}
+@keyframes hexIn{from{opacity:0;transform:translateY(18px) scale(.5)}to{opacity:1;transform:none}}
+.board-hint{margin:0;font-weight:900;text-align:center}
+
+/* ---------- singleplayer options ---------- */
+.options{display:flex;flex-wrap:wrap;gap:14px 22px;justify-content:center;align-items:center;width:min(100%,780px)}
+.opt{display:flex;align-items:center;gap:10px}
+.opt-label{font-weight:900}
+
+/* ---------- play stage ---------- */
+.hud{width:min(100%,820px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hud .lives{margin-left:auto;display:flex;gap:3px}
+.heart{width:30px;height:30px;fill:var(--berry);stroke:var(--ink);stroke-width:1.8}
+.heart.lost{fill:#fff;opacity:.7}
+.stage{width:min(100%,820px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.speaker{position:relative;width:124px;height:150px;border:0;background:none;padding:0;cursor:pointer;color:var(--ink);transition:transform .08s}
+.speaker:active{transform:translateY(4px)}
+.speaker:focus-visible{outline:none}
+.speaker:focus-visible .ring{stroke:var(--sky)}
+.speaker svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.speaker .face{fill:var(--honey)}
+.speaker .pulse{fill:none;stroke:var(--ink);stroke-width:4;opacity:0;transform-box:fill-box;transform-origin:center}
+.speaker.talking .face{fill:#FFDA55}
+.speaker.talking .pulse{animation:pulse 1s ease-out infinite}
+@keyframes pulse{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(1.32)}}
+.speaker .icon{position:absolute;left:50%;top:45%;width:58px;height:58px;transform:translate(-50%,-50%)}
+.say-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.definition{margin:0;max-width:46ch;font-weight:800;font-size:1.12rem}
+.definition .lead{color:var(--muted)}
+.flash{margin:0;font:400 clamp(1.6rem,5vw,2.6rem)/1.1 var(--display);letter-spacing:.04em;word-break:break-all;background:var(--ink);color:var(--honey);border-radius:14px;padding:.2em .6em}
+.answer{display:flex;gap:10px;width:min(100%,600px)}
+.answer .text-input{flex:1;font:400 clamp(1.35rem,4vw,1.9rem)/1.15 var(--display);letter-spacing:.07em;text-transform:uppercase;padding:.45em .6em}
+.answer .text-input[readonly]{background:#f2ead2}
+.meta-row{display:flex;justify-content:space-between;gap:12px;width:min(100%,600px);font-weight:900;color:var(--muted);margin-top:-6px}
+.timer{width:min(100%,600px);height:16px;border:3px solid var(--ink);border-radius:999px;background:var(--wax);overflow:hidden}
+.timer-fill{height:100%;width:100%;background:var(--leaf);transform-origin:left center}
+.timer[data-level="mid"] .timer-fill{background:#FF9F1C}
+.timer[data-level="low"] .timer-fill{background:var(--berry)}
+.keys-hint{margin:0;font-weight:800;font-size:.9rem;text-align:center}
+
+/* ---------- results ---------- */
+.result{width:min(100%,640px);border:3px solid var(--ink);border-radius:20px;padding:14px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;animation:pop .18s ease-out}
+.result.ok{background:#DDF6E2}
+.result.bad{background:#FFE3E0}
+.result-head{margin:0;font:400 clamp(1.6rem,4vw,2.1rem)/1 var(--display);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+.result.ok .result-head{color:var(--leaf)}
+.result.bad .result-head{color:var(--berry)}
+.result-sub,.result-def{margin:0;font-weight:800}
+.result-def{color:var(--muted)}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;--ts:40px;max-width:100%}
+.tile{width:var(--ts);height:calc(var(--ts)*1.14);display:grid;place-items:center;background:#fff;border:2px solid var(--ink);border-radius:8px;font:400 calc(var(--ts)*.62)/1 var(--display);text-transform:uppercase;box-shadow:0 3px 0 var(--ink)}
+.tiles.good .tile{background:#B9F0C6}
+.tile.miss{background:#FF9E9E}
+.tile.empty{background:rgba(255,255,255,.4);border-style:dashed;box-shadow:none}
+.attempt{display:flex;flex-direction:column;align-items:center;gap:6px}
+.attempt .tiles{--ts:26px!important}
+.attempt .tile{box-shadow:none;background:#fff}
+.attempt .tile.wrong{background:#FFD2CC;text-decoration:line-through}
+.att-label{font-weight:900;color:var(--muted);font-size:.92rem}
+.speed-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.speed{--spc:#BFE3FF;position:relative;display:inline-flex;align-items:baseline;justify-content:center;gap:8px;min-width:250px;padding:5px 20px 7px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;box-shadow:0 4px 0 var(--ink)}
+.speed .sp-fill{position:absolute;inset:0;background:var(--spc);transform-origin:left center;transform:scaleX(var(--fill,0));animation:spFill .75s cubic-bezier(.2,.9,.3,1) both}
+.speed>:not(.sp-fill){position:relative}
+.sp-num{font:400 2.2rem/1 var(--display);min-width:2ch;text-align:right}
+.sp-unit{font-weight:900;font-size:.95rem}
+.sp-rate{font:400 1.2rem/1 var(--display)}
+.speed[data-level="1"]{--spc:#A9ECE5}
+.speed[data-level="2"]{--spc:#B4EFC2}
+.speed[data-level="3"]{--spc:#FFE27A}
+.speed[data-level="4"]{--spc:#FFC066}
+.speed[data-level="5"]{--spc:#FF9C8C}
+.speed[data-level="6"]{--spc:#D7B2FF}
+.sp-note{margin:0;font:400 1rem/1 var(--display);background:var(--ink);color:var(--honey);border-radius:999px;padding:.35em .9em}
+@keyframes spFill{from{transform:scaleX(0)}}
+@keyframes pop{from{transform:scale(.94);opacity:.3}to{transform:none;opacity:1}}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.shake{animation:shake .42s}
+
+/* ---------- end screen ---------- */
+.end-panel{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;width:min(100%,780px)}
+.end-title{margin:0;font:400 clamp(2.2rem,6vw,3.2rem)/1 var(--display);color:var(--honey);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink)}
+.end-sub{margin:0;font-weight:800;font-size:1.1rem;max-width:44ch}
+.stats{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.stat{border:3px solid var(--ink);border-radius:18px;background:var(--wax);padding:10px 12px;min-width:104px}
+.stat b{display:block;font:400 2rem/1 var(--display)}
+.stat span{font-weight:900;font-size:.9rem;color:var(--muted)}
+.missed{width:100%;display:flex;flex-direction:column;gap:12px;text-align:left}
+.missed h3{margin:0;font:400 1.35rem/1 var(--display);text-align:center}
+.miss-item{border:2px solid var(--ink);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;align-items:center;background:#FFF9E8}
+.miss-item p{margin:0;font-weight:800;color:var(--muted);text-align:center}
+.end-buttons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- multiplayer menu ---------- */
+.mp-panel{display:grid;gap:18px}
+.mp-option{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.mp-option+.mp-option{border-top:3px dashed rgba(42,26,10,.25);padding-top:18px}
+.mp-option h3{margin:0;font:400 1.6rem/1 var(--display)}
+.mp-option p{margin:0;font-weight:800;color:var(--muted)}
+.join-row{display:flex;gap:10px;flex-wrap:wrap}
+.join-row .text-input{width:8.5em;text-transform:uppercase;letter-spacing:.22em;font-family:var(--display);font-weight:400}
+.mp-status{margin:0;min-height:1.4em;font-weight:900}
+.mp-status.err{color:var(--berry)}
+.fine{width:min(100%,720px);margin:0;font-weight:800;font-size:.88rem;text-align:center}
+
+/* ---------- multiplayer room ---------- */
+.room-top{width:min(100%,1120px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.room-title{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.room-tools{display:flex;gap:8px}
+.room-grid{width:min(100%,1120px);display:grid;gap:18px;grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+@media (max-width:900px){.room-grid{grid-template-columns:minmax(0,1fr)}}
+.room-stage{width:100%;min-height:440px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.view{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+#v-msg,#v-over{margin:auto 0}
+.banner{width:100%;margin:0;background:var(--ink);color:var(--honey);border-radius:14px;padding:9px 14px;font-weight:900}
+.big-msg{margin:4px 0 0;font:400 clamp(1.7rem,4.4vw,2.5rem)/1.05 var(--display)}
+.sub-msg{margin:0;font-weight:800;color:var(--muted);max-width:46ch}
+.count-num{font:400 clamp(3.6rem,10vw,5.8rem)/1 var(--display);color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
+.turn-top{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.speller{margin:0;font:400 clamp(1.5rem,4vw,2.2rem)/1.1 var(--display)}
+.speller.mine{color:var(--leaf);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+.live{min-height:60px;display:flex;align-items:center;justify-content:center;width:100%}
+.order{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;margin:0;padding:0}
+.order li{border:2px solid var(--ink);border-radius:999px;padding:.15em .75em .15em .3em;background:var(--wax);font-weight:900;display:flex;align-items:center;gap:6px}
+.order li i{font:400 .85rem/1 var(--display);font-style:normal;background:var(--ink);color:var(--honey);border-radius:999px;min-width:1.6em;height:1.6em;display:grid;place-items:center}
+.crown{width:76px;height:76px;fill:var(--honey);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.standings{list-style:none;margin:0;padding:0;width:min(100%,440px);display:flex;flex-direction:column;gap:6px}
+.standings li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto auto;align-items:center;gap:12px;border:2px solid var(--ink);border-radius:12px;padding:6px 12px;background:var(--wax);text-align:left;font-weight:900}
+.standings li.first{background:#FFE07A}
+.standings .place{font:400 1.25rem/1 var(--display)}
+.standings .ok{color:var(--muted)}
+.room-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.side-panel{width:100%;padding:16px}
+.side-panel h3{margin:0 0 10px;font:400 1.35rem/1 var(--display)}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pl{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:9px;row-gap:0;padding:6px 10px 6px 6px;border:2px solid var(--ink);border-radius:14px;background:var(--wax)}
+.pl .ava{grid-row:span 2}
+.pl.me{background:#E1EEFF}
+.pl.out{opacity:.55}
+.pl.spelling{background:#FFE58A;box-shadow:0 0 0 3px var(--ink)}
+.pl-name{display:flex;align-items:center;gap:6px;min-width:0;font-weight:900}
+.pl-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{flex:none;font-size:.72rem;font-weight:900;border:2px solid var(--ink);border-radius:999px;padding:0 .45em;background:#fff}
+.tag.host{background:var(--ink);color:var(--honey)}
+.pl-sub{display:flex;gap:12px;font-size:.8rem;font-weight:900;color:var(--muted);line-height:1.2}
+.ava{position:relative;display:block;width:34px;height:40px}
+.ava svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ava .face{stroke-width:7}
+.ava .shade{display:none}
+.ava b{position:absolute;inset:0;display:grid;place-items:center;font:400 1.05rem/1 var(--display);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;padding-bottom:3px}
+.bubble{position:absolute;right:8px;top:-14px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:0 8px;font-size:.8rem;font-weight:900;white-space:nowrap;animation:pop .2s ease-out;z-index:1}
+.chat-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.qc{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:.22em .7em;font-weight:900;font-size:.88rem;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+.qc:active{transform:translateY(2px);box-shadow:none}
+.qc:disabled{opacity:.5;cursor:default}
+.chat-feed{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.92rem;font-weight:800}
+.chat-feed li b{font-weight:900}
+
+/* ---------- dialogs ---------- */
+dialog.dlg{border:3px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:0;width:min(92vw,520px);max-height:min(88vh,820px);overflow:auto;color:var(--ink);background:#fff}
+dialog.dlg.wide{width:min(94vw,600px)}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.set-group{display:flex;flex-direction:column;gap:10px;border-top:3px dashed rgba(42,26,10,.2);padding-top:14px}
+.set-group h3{margin:0;font:400 1.4rem/1 var(--display)}
+.voice-list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;padding:2px 4px 4px 2px}
+.voice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;background:var(--wax);cursor:pointer;font-weight:900}
+.voice input{width:20px;height:20px;margin:0;accent-color:var(--leaf)}
+.voice.on{background:#DDF6E2;box-shadow:0 0 0 3px var(--leaf)}
+.voice:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+.v-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v-tags{display:flex;gap:6px}
+.v-tag{font-size:.75rem;font-weight:900;border:2px solid var(--ink);border-radius:999px;padding:0 .5em;background:#fff;white-space:nowrap}
+.v-tag.best{background:var(--ink);color:var(--honey)}
+.slider{display:flex;flex-direction:column;gap:4px}
+.sl-top{display:flex;justify-content:space-between;font-weight:800}
+.sl-top b{font-weight:900}
+.slider input{width:100%;accent-color:var(--leaf)}
+.set-buttons{display:flex;gap:10px;flex-wrap:wrap}
+dialog.dlg::backdrop{background:rgba(42,26,10,.55)}
+.dlg-body{padding:22px;display:flex;flex-direction:column;gap:14px}
+.dlg-body h2{margin:0;font:400 2rem/1 var(--display)}
+.set-row{display:flex;flex-direction:column;gap:6px;font-weight:900}
+.set-row select,.set-row input[type=range]{width:100%}
+.set-row select{font:800 1rem/1.2 var(--body);border:3px solid var(--ink);border-radius:12px;padding:.45em .6em;background:var(--wax)}
+.set-row input[type=range]{accent-color:var(--leaf)}
+.check{flex-direction:row;align-items:flex-start;gap:10px;font-weight:800}
+.check input{width:22px;height:22px;accent-color:var(--leaf);flex:none;margin:1px 0 0}
+.set-note{margin:0;font-weight:800;color:var(--muted);font-size:.9rem}
+.range-ends{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:-4px}
+.dlg-actions{display:flex;justify-content:flex-end;gap:10px}
+.help{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:10px;font-weight:800}
+.help b{font-weight:900}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--wax);font-weight:900;border-radius:999px;padding:10px 18px;z-index:50;max-width:90vw;text-align:center}
+
+@media (max-width:560px){
+  .room-top{justify-content:space-between}
+  .room-title{order:-1;flex-basis:100%}
+  .hud .chip{font-size:.85rem}
+  .answer{flex-direction:column}
+  .answer .btn{width:100%}
+  .topbar{grid-template-columns:auto 1fr auto}
+  .speaker{width:96px;height:116px}
+  .speaker .icon{width:46px;height:46px}
+  .stage{gap:12px}
+}
+@media (hover:none){.keys-hint{display:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="sb-rainbow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF5A5F"/>
+      <stop offset=".3" stop-color="#FFB703"/>
+      <stop offset=".55" stop-color="#4CC94F"/>
+      <stop offset=".8" stop-color="#2F8CFF"/>
+      <stop offset="1" stop-color="#9B4DFF"/>
+    </linearGradient>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3.5 9.2v5.6h3.9l5.1 4.2V5L7.4 9.2H3.5z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8M18.2 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.6s-7.6-4.6-9.5-9.3C1.1 7.9 3.2 4.3 6.8 4.3c2.2 0 3.9 1.3 5.2 3.1 1.3-1.8 3-3.1 5.2-3.1 3.6 0 5.7 3.6 4.3 7-1.9 4.7-9.5 9.3-9.5 9.3z"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8.5l4.6 4 4.4-7 4.4 7 4.6-4-2 10.5H5L3 8.5z"/><path d="M5.4 21h13.2" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+  </defs>
+</svg>
+
+<!-- ================= HOME ================= -->
+<section class="screen" id="screen-home">
+  <header>
+    <h1 class="logo"><span>Spelling</span><span>Bee</span></h1>
+    <p class="tagline">Hear the word. Spell it right. Stay in the bee.</p>
+  </header>
+  <div class="panel home-panel">
+    <label class="field-label" for="name-input">Your name</label>
+    <div class="name-row">
+      <input class="text-input" id="name-input" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <button class="btn small" id="name-reroll" type="button">New name</button>
+    </div>
+    <p class="field-note" id="name-note" aria-live="polite"></p>
+    <div class="mode-buttons">
+      <button class="btn big go" id="go-solo" type="button">Singleplayer</button>
+      <button class="btn big blue" id="go-multi" type="button">Multiplayer</button>
+    </div>
+    <div class="home-links">
+      <button class="btn small" type="button" data-open="help">How to play</button>
+      <button class="btn small" type="button" data-open="settings">Settings</button>
+    </div>
+  </div>
+  <p class="notice" id="voice-warning" hidden>This browser has no text-to-speech voice, so singleplayer words will flash on screen instead. Chrome, Edge, and Safari can read words out loud.</p>
+</section>
+
+<!-- ================= SINGLEPLAYER: PICK ================= -->
+<section class="screen" id="screen-solo" hidden>
+  <div class="topbar">
+    <div><button class="btn small" type="button" data-nav="home">Back</button></div>
+    <h2 class="stroke-title">Singleplayer</h2>
+    <div><button class="btn small" type="button" data-open="settings">Settings</button></div>
+  </div>
+  <div class="panel options">
+    <div class="opt"><span class="opt-label" id="lbl-count">Words</span>
+      <div class="seg" id="opt-count" role="group" aria-labelledby="lbl-count"><button type="button" data-v="10">10</button><button type="button" data-v="25">25</button><button type="button" data-v="0">Endless</button></div></div>
+    <div class="opt"><span class="opt-label" id="lbl-lives">Lives</span>
+      <div class="seg" id="opt-lives" role="group" aria-labelledby="lbl-lives"><button type="button" data-v="1">1</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div></div>
+    <div class="opt"><span class="opt-label" id="lbl-timer">Timer</span>
+      <div class="seg" id="opt-timer" role="group" aria-labelledby="lbl-timer"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+  </div>
+  <p class="board-hint">Pick a difficulty to start</p>
+  <div class="board" id="solo-board"></div>
+</section>
+
+<!-- ================= SINGLEPLAYER: PLAY ================= -->
+<section class="screen" id="screen-play" hidden>
+  <div class="hud">
+    <button class="btn small" type="button" id="play-quit">Quit</button>
+    <button class="btn small" type="button" data-open="settings">Settings</button>
+    <span class="chip tier" id="play-tier">Easy</span>
+    <span class="chip tier" id="play-subtier" hidden></span>
+    <span class="chip" id="play-progress">Word 1 of 10</span>
+    <span class="chip" id="play-score">0 spelled</span>
+    <span class="chip" id="play-wpm" hidden></span>
+    <span class="lives" id="play-lives"></span>
+  </div>
+  <div class="panel stage">
+    <button class="speaker" type="button" id="play-speak" aria-label="Hear the word"></button>
+    <div class="say-row">
+      <button class="btn small" type="button" id="play-again">Hear again</button>
+      <button class="btn small" type="button" id="play-slow">Slower</button>
+      <button class="btn small" type="button" id="play-def-say">Read meaning</button>
+    </div>
+    <p class="definition"><span class="lead">Meaning: </span><span id="play-def"></span></p>
+    <p class="flash" id="play-flash" hidden></p>
+    <div class="answer" id="play-form">
+      <input class="text-input" id="play-input" aria-label="Type the spelling" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="100">
+      <button class="btn go" type="button" id="play-submit">Spell it</button>
+    </div>
+    <div class="meta-row"><span id="play-letters"></span><span id="play-count"></span></div>
+    <div class="timer" id="play-timer"><div class="timer-fill"></div></div>
+    <div class="result" id="play-result" aria-live="polite" hidden></div>
+  </div>
+  <p class="keys-hint">Enter submits. The up arrow plays the word again and the down arrow plays it slower.</p>
+</section>
+
+<!-- ================= SINGLEPLAYER: END ================= -->
+<section class="screen" id="screen-solo-end" hidden>
+  <div class="panel end-panel">
+    <h2 class="end-title" id="end-title">Cleared</h2>
+    <p class="end-sub" id="end-sub"></p>
+    <div class="stats" id="end-stats"></div>
+    <div class="missed" id="end-missed"></div>
+    <div class="end-buttons">
+      <button class="btn big go" type="button" id="end-again">Play again</button>
+      <button class="btn" type="button" id="end-pick">Pick difficulty</button>
+      <button class="btn" type="button" data-nav="home">Home</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MULTIPLAYER MENU ================= -->
+<section class="screen" id="screen-mp" hidden>
+  <div class="topbar">
+    <div><button class="btn small" type="button" data-nav="home">Back</button></div>
+    <h2 class="stroke-title">Multiplayer</h2>
+    <div><button class="btn small" type="button" data-open="settings">Settings</button></div>
+  </div>
+  <div class="panel mp-panel">
+    <div class="mp-option">
+      <h3>Quick play</h3>
+      <p>Join a public server and spell against whoever is online.</p>
+      <button class="btn big go" type="button" id="mp-quick">Quick play</button>
+    </div>
+    <div class="mp-option">
+      <h3>Play with friends</h3>
+      <p>Make a private room, then send your friends its 4-letter code.</p>
+      <button class="btn blue" type="button" id="mp-create">Create private room</button>
+      <div class="join-row" id="mp-join-form">
+        <input class="text-input" id="mp-code" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+        <button class="btn" type="button" id="mp-join">Join room</button>
+      </div>
+    </div>
+    <p class="mp-status" id="mp-status" role="status" aria-live="polite"></p>
+  </div>
+  <p class="notice" id="mp-voice-warning" hidden>This browser has no text-to-speech voice, so you won't hear words in multiplayer. Try Chrome, Edge, or Safari.</p>
+  <p class="fine">Players connect to each other directly. Other players see your name, and chat uses preset phrases only.</p>
+</section>
+
+<!-- ================= MULTIPLAYER ROOM ================= -->
+<section class="screen" id="screen-room" hidden>
+  <div class="room-top">
+    <button class="btn small" type="button" id="room-leave">Leave</button>
+    <div class="room-title">
+      <h2 class="stroke-title" id="room-name">Public server 1</h2>
+      <span class="chip" id="room-count">1 of 8 players</span>
+    </div>
+    <div class="room-tools">
+      <button class="btn small" type="button" id="room-copy" hidden>Copy code</button>
+      <button class="btn small" type="button" data-open="settings">Settings</button>
+    </div>
+  </div>
+  <div class="room-grid">
+    <div class="panel room-stage">
+      <p class="banner" id="room-banner" role="status" hidden></p>
+
+      <div class="view" id="v-lobby">
+        <h3 class="big-msg" id="lobby-msg">Waiting for players</h3>
+        <div class="count-num" id="lobby-count" hidden>20</div>
+        <p class="sub-msg" id="lobby-sub"></p>
+        <p class="board-hint" id="lobby-hint">Vote for the difficulty</p>
+        <div class="board" id="vote-board"></div>
+        <button class="btn big go" type="button" id="lobby-start" hidden>Start round</button>
+      </div>
+
+      <div class="view" id="v-msg" hidden>
+        <h3 class="big-msg" id="msg-title"></h3>
+        <span class="chip tier" id="msg-tier" hidden></span>
+        <p class="sub-msg" id="msg-sub"></p>
+        <ol class="order" id="msg-order"></ol>
+        <p class="board-hint" id="msg-count"></p>
+      </div>
+
+      <div class="view" id="v-turn" hidden>
+        <div class="turn-top">
+          <span class="chip tier" id="turn-tier"></span>
+          <span class="chip" id="turn-lap"></span>
+          <span class="chip" id="turn-alive"></span>
+        </div>
+        <h3 class="speller" id="turn-who"></h3>
+        <button class="speaker" type="button" id="turn-speak" aria-label="Hear the word"></button>
+        <div class="say-row">
+          <button class="btn small" type="button" id="turn-again">Hear again</button>
+          <button class="btn small" type="button" id="turn-slow">Slower</button>
+          <button class="btn small" type="button" id="turn-def-say">Read meaning</button>
+        </div>
+        <p class="definition"><span class="lead">Meaning: </span><span id="turn-def"></span></p>
+        <div class="answer" id="turn-form" hidden>
+          <input class="text-input" id="turn-input" aria-label="Type the spelling" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="100">
+          <button class="btn go" type="button" id="turn-submit">Spell it</button>
+        </div>
+        <div class="live" id="turn-live" hidden></div>
+        <div class="meta-row"><span id="turn-letters"></span><span id="turn-count"></span></div>
+        <div class="timer" id="turn-timer"><div class="timer-fill"></div></div>
+        <div class="result" id="turn-result" aria-live="polite" hidden></div>
+      </div>
+
+      <div class="view" id="v-over" hidden>
+        <svg class="crown" id="over-crown" aria-hidden="true"><use href="#i-crown"/></svg>
+        <h3 class="big-msg" id="over-title"></h3>
+        <ol class="standings" id="over-list"></ol>
+        <p class="sub-msg" id="over-sub"></p>
+      </div>
+    </div>
+
+    <aside class="room-side">
+      <div class="panel side-panel">
+        <h3>Players</h3>
+        <ol class="plist" id="room-players"></ol>
+      </div>
+      <div class="panel side-panel">
+        <h3>Quick chat</h3>
+        <div class="chat-buttons" id="chat-buttons"></div>
+        <ul class="chat-feed" id="chat-feed" aria-live="polite"></ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= DIALOGS ================= -->
+<dialog class="dlg wide" id="dlg-settings" aria-labelledby="set-title">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <h2 id="set-title">Settings</h2>
+      <button class="btn small go" type="button" data-close>Done</button>
+    </div>
+    <section class="set-group" aria-labelledby="set-voice-h">
+      <h3 id="set-voice-h">Voice</h3>
+      <p class="set-note" id="set-note">Tap a voice to hear it. Each browser and device comes with its own voices.</p>
+      <div class="voice-list" id="set-voices" role="radiogroup" aria-labelledby="set-voice-h"></div>
+      <button class="btn small" type="button" id="set-more" hidden>Show all voices</button>
+    </section>
+    <section class="set-group">
+      <label class="slider"><span class="sl-top"><b>Speed</b><span id="set-rate-v"></span></span>
+        <input type="range" id="set-rate" min="0.5" max="1.5" step="0.05"></label>
+      <label class="slider"><span class="sl-top"><b>Pitch</b><span id="set-pitch-v"></span></span>
+        <input type="range" id="set-pitch" min="0.5" max="1.5" step="0.05"></label>
+      <label class="slider"><span class="sl-top"><b>Volume</b><span id="set-vol-v"></span></span>
+        <input type="range" id="set-vol" min="0.1" max="1" step="0.05"></label>
+      <div class="set-buttons">
+        <button class="btn small" type="button" id="set-test">Test voice</button>
+        <button class="btn small" type="button" id="set-reset">Reset voice</button>
+      </div>
+    </section>
+    <section class="set-group" aria-labelledby="set-game-h">
+      <h3 id="set-game-h">Game</h3>
+      <label class="check"><input type="checkbox" id="set-sfx"><span>Sound effects</span></label>
+      <label class="check"><input type="checkbox" id="set-others"><span>Read other players' words out loud in multiplayer</span></label>
+      <label class="check"><input type="checkbox" id="set-flash"><span>Flash each word on screen in singleplayer, for playing without sound</span></label>
+    </section>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlg-help" aria-labelledby="help-title">
+  <div class="dlg-body">
+    <h2 id="help-title">How to play</h2>
+    <ul class="help">
+      <li><b>Listen.</b> Press the honeycomb speaker to hear the word. Hear again and Slower work as often as you like.</li>
+      <li><b>Spell it.</b> Type the word and press Enter. Capital letters don't matter, and British spellings like colour count too.</li>
+      <li><b>Check the meaning.</b> It tells apart words that sound the same, like knight and night.</li>
+      <li><b>Go fast.</b> Every word you spell right gets a WPM score: how fast you typed it, from your first letter to pressing Enter. The higher, the better.</li>
+      <li><b>Singleplayer.</b> Spell every word in the set to clear a difficulty. Each mistake costs a life. No mistakes at all earns a perfect run.</li>
+      <li><b>Multiplayer.</b> Players take turns. Misspell your word or run out of time and you're out. The last speller standing wins, and the words get harder the longer a round lasts.</li>
+    </ul>
+    <div class="dlg-actions"><button class="btn go" type="button" data-close>Got it</button></div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   SETTINGS YOU CAN CHANGE
+   ===================================================================== */
+const CONFIG = {
+  // Copies of this page with the same GAME_ID can find each other online.
+  // Change it (letters, numbers and single dashes only) for a separate player pool.
+  GAME_ID: 'spellbee-hive-k7q2',
+  MAX_PLAYERS: 8,             // players per multiplayer server
+  PUBLIC_SERVERS: 12,         // how many public servers quick play can open
+  INTERMISSION_SECONDS: 20,   // voting time between multiplayer rounds
+  // The free multiplayer library. It only loads when someone opens multiplayer.
+  PEERJS_SRC: [
+    'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
+    'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'
+  ],
+  // Leave empty to use the free PeerJS cloud server (no account needed).
+  PEER_SERVER: {}
+};
+
+/* =====================================================================
+   WORD LISTS
+   One word per line, written as   word|meaning
+   Extra spellings that also count go after a slash:   colour/color|meaning
+   ===================================================================== */
+const TIERS = [
+{ key: 'easy', name: 'Easy', blurb: '1 to 4 letters', color: '#4CC94F', words: `
+I|The word you use when you talk about yourself
+cat|A small furry pet that meows
+dog|A pet that barks and wags its tail
+sun|The bright star that lights up the day
+hat|Something you wear on your head
+cup|A small container you drink from
+red|The color of a ripe strawberry
+big|Large in size
+run|To move fast on your feet
+sit|To rest on a chair
+map|A drawing that shows where places are
+pig|A pink farm animal that oinks
+egg|A hen lays this
+box|A container with flat sides
+fox|A wild animal with a bushy orange tail
+bed|Where you sleep at night
+bus|A big vehicle that carries many passengers
+cow|A farm animal that gives milk
+hen|A female chicken
+jam|A sweet spread made from fruit
+leg|The body part you stand and walk on
+net|A mesh used to catch fish or bugs
+owl|A bird that hoots at night
+pen|A tool for writing with ink
+toy|Something children play with
+van|A vehicle bigger than a car, used for carrying things
+web|What a spider spins
+yes|The opposite of no
+zip|To fasten a jacket closed
+ant|A tiny insect that lives in a colony
+arm|The body part between your shoulder and hand
+bag|Something you carry things in
+bat|A flying animal that comes out at night
+car|A vehicle with four wheels
+dig|To make a hole in the ground
+fan|A machine that blows air to cool you down
+fun|A good time
+gum|A sweet you chew but do not swallow
+hop|To jump on one foot
+jet|A very fast airplane
+kid|A child
+lip|The soft edge of your mouth
+mud|Wet, sticky dirt
+nut|A hard seed you crack open
+top|The highest part of something
+wet|Covered with water
+six|The number after five
+ten|The number after nine
+cake|A sweet baked dessert for birthdays
+fish|An animal that swims and breathes with gills
+frog|A green animal that hops and croaks
+milk|A white drink that comes from cows
+ball|A round toy you throw or kick
+book|Pages bound together that you read
+door|You open this to walk into a room
+duck|A bird that quacks
+five|The number after four
+hand|The part of your body at the end of your arm
+jump|To push off the ground into the air
+kite|A toy that flies on a string in the wind
+lamp|A light you put on a table
+lion|A big wild cat with a mane
+moon|It shines in the night sky and changes shape
+nest|A home that birds build
+rain|Water that falls from clouds
+ring|Jewelry worn on a finger
+sand|Tiny grains found on a beach
+ship|A large boat
+shoe|You wear it on your foot
+sock|You wear it on your foot, inside a shoe
+star|A bright point of light in the night sky
+tree|A tall plant with a trunk and leaves
+wolf|A wild animal related to the dog that howls
+snow|White flakes that fall in winter
+bird|An animal with feathers and wings
+blue|The color of a clear sky
+desk|A table where you study or work
+gift|A present
+king|A man who rules a country and wears a crown
+play|To have fun with games or toys
+soup|A hot liquid food eaten with a spoon
+`},
+{ key: 'normal', name: 'Normal', blurb: '5 to 7 letters', color: '#22B8B0', words: `
+apple|A round fruit that can be red or green
+bread|Food baked from flour and water
+chair|A seat with a back for one person
+cloud|A white or gray shape floating in the sky
+dance|To move your body to music
+earth|The planet we live on
+flower|The colorful part of a plant
+friend|Someone you like and trust
+garden|A place where plants are grown
+happy|Feeling glad
+horse|A large animal people can ride
+house|A building where people live
+juice|A drink squeezed from fruit
+kitten|A baby cat
+lemon|A sour yellow fruit
+money|What you use to buy things
+music|Sounds arranged into songs
+ocean|A huge body of salt water
+paper|Thin material you write or draw on
+pencil|A writing tool with an eraser on the end
+pizza|Flat bread baked with cheese and toppings
+planet|A large world that orbits a star
+puppy|A baby dog
+queen|A woman who rules a kingdom
+rabbit|A small animal with long ears that hops
+river|A long stream of flowing water
+robot|A machine that can do tasks by itself
+school|A place where students learn
+sister|A girl who has the same parents as you
+snake|A long reptile with no legs
+spider|A creature with eight legs that spins webs
+summer|The warmest season of the year
+table|Furniture with a flat top and legs
+tiger|A big wild cat with stripes
+train|Railway cars pulled by an engine
+water|The clear liquid you drink
+window|A glass opening in a wall
+winter|The coldest season of the year
+yellow|The color of a banana
+zebra|A striped animal that looks like a horse
+banana|A long curved yellow fruit
+bottle|A container with a narrow neck for drinks
+butter|A yellow spread made from cream
+candle|A wax stick with a wick that you light
+carrot|An orange vegetable that grows underground
+circle|A perfectly round shape
+dinner|The main meal in the evening
+doctor|A person who treats sick people
+family|Parents, children, and other relatives
+finger|One of the five parts at the end of your hand
+forest|A large area covered with trees
+guitar|An instrument with strings that you strum
+jacket|A short coat
+market|A place where people buy and sell things
+monkey|A playful animal that climbs trees
+mother|A female parent
+number|A word or symbol for an amount, like seven
+orange|A round citrus fruit, and also a color
+people|Human beings
+pocket|A small pouch sewn into clothing
+rocket|A vehicle that blasts off into space
+silver|A shiny gray metal
+sugar|A sweet substance used in baking
+ticket|A paper that lets you enter or ride
+turtle|A reptile with a hard shell
+wizard|A person in stories who does magic
+purple|The color you get by mixing red and blue
+picnic|A meal eaten outdoors
+penguin|A black and white bird that cannot fly
+dragon|A giant fire-breathing creature in stories
+helmet|A hard hat that protects your head
+basket|A container woven from strips
+cookie|A small, sweet baked treat
+hammer|A tool for hitting nails
+kitchen|The room where food is cooked
+muffin|A small cake baked in a cup-shaped pan
+pirate|A robber who attacks ships at sea
+`},
+{ key: 'hard', name: 'Hard', blurb: 'Silent letters', color: '#FFD338', words: `
+answer|A reply to a question
+autumn|The season between summer and winter
+believe|To think something is true
+bicycle|A two-wheeled vehicle you pedal
+biscuit|A small baked cookie or bread roll
+business|A company that sells goods or services
+calendar|A chart of the days, weeks, and months
+castle|A large stone building where royalty lived
+chocolate|A sweet treat made from cacao beans
+climb|To go up using your hands and feet
+cousin|The child of your aunt or uncle
+daughter|A female child
+disappear|To vanish from sight
+enough|As much as is needed
+February|The second month of the year
+foreign|From another country
+guard|A person who protects something
+guess|To answer without being sure
+height|How tall something is
+island|A piece of ground surrounded by water
+journey|A long trip
+knowledge|Facts and understanding you have learned
+language|A system of words people use to communicate
+library|A place full of books you can borrow
+minute|Sixty seconds
+muscle|Body tissue that helps you move
+neighbor/neighbour|A person who lives next door
+often|Many times; frequently
+question|A sentence that asks something
+receive|To get something that is given to you
+rhyme|When words end with the same sound
+scissors|A tool with two blades for cutting paper
+shoulder|Where your arm joins your body
+special|Different from the usual in a good way
+stomach|The organ where food is digested
+straight|Without a bend or curve
+surprise|Something you did not expect
+thought|An idea in your mind
+through|From one side to the other
+tongue|The muscle in your mouth used for tasting
+weight|How heavy something is
+Wednesday|The day after Tuesday
+yacht|A fancy boat used for racing or cruising
+breakfast|The first meal of the day
+favorite/favourite|The one you like best
+beautiful|Very pretty
+caught|The past tense of catch
+certain|Completely sure
+character|A person in a story
+delicious|Tasting very good
+different|Not the same
+excited|Very happy and eager
+grammar|The rules of a language
+important|Mattering a lot
+machine|A device with moving parts that does work
+pigeon|A gray bird often seen in cities
+quarter|One of four equal parts
+science|The study of the natural world
+sandwich|Food between two slices of bread
+tomorrow|The day after today
+whistle|A high sound made by blowing through your lips
+wrinkle|A small crease or fold
+knight|A soldier in armor from the Middle Ages
+honest|Always telling the truth
+sword|A long blade used by knights
+`},
+{ key: 'harder', name: 'Harder', blurb: 'Often misspelled', color: '#FF9F1C', words: `
+necessary|Needed; required
+separate|To divide or keep apart
+definitely|Without any doubt
+rhythm|A strong, regular, repeated beat
+government|The group that runs a country
+guarantee|A firm promise
+immediately|Right away
+independent|Free from the control of others
+jewelry/jewellery|Rings, necklaces, and bracelets
+judgment/judgement|The ability to make good decisions
+leisure|Free time for relaxing
+license/licence|An official permit to do something
+maintenance|Keeping something in good working order
+mischievous|Playfully causing trouble
+misspell|To write a word with the wrong letters
+noticeable|Easy to see
+occasion|A special event
+occurrence|Something that happens
+persistent|Continuing firmly despite problems
+possession|Something you own
+privilege|A special right or advantage
+pronunciation|The way a word is said out loud
+recommend|To suggest something as good
+restaurant|A place where you buy and eat meals
+sergeant|A rank in the army or police
+successful|Getting the result you wanted
+threshold|The strip under a doorway; a starting point
+twelfth|Coming right after the eleventh
+vacuum|A space with no air; also a cleaning machine
+weird|Strange or unusual
+absence|The state of being away
+acquire|To get or gain
+apparent|Clear or obvious
+argument|A disagreement
+beginning|The start of something
+cemetery|A place where people are buried
+committee|A group chosen to make decisions
+conscience|Your inner sense of right and wrong
+discipline|Training to follow rules
+embarrass|To make someone feel awkward or ashamed
+environment|The natural world around us
+exaggerate|To make something sound bigger than it really is
+existence|The state of being real or alive
+fluorescent|Giving off a very bright, glowing light
+harass|To keep bothering or attacking someone
+humorous|Funny
+interrupt|To break in while someone is talking
+column|A tall pillar; or a list going down a page
+desperate|Feeling hopeless and willing to try anything
+forty|The number after thirty-nine
+grateful|Thankful
+lightning|The bright flash in the sky during a thunderstorm
+millionaire|A very rich person with seven figures or more
+parliament|A group of elected lawmakers in some countries
+receipt|A paper showing what you paid for
+schedule|A plan that lists times for events
+secretary|A person who handles letters and records in an office
+temperature|How hot or cold something is
+truly|Honestly; really
+until|Up to the time of
+gauge|A tool for measuring
+`},
+{ key: 'hardest', name: 'Hardest', blurb: 'Tricky classics', color: '#FF5C3A', words: `
+accommodate|To provide room or space for someone
+acquaintance|Someone you know a little
+bureaucracy|A system run by officials with many rules
+camouflage|Coloring that helps an animal blend in
+cantaloupe/cantaloup|A melon with orange flesh
+catastrophe|A sudden, terrible disaster
+conscientious|Careful and hardworking
+hemorrhage/haemorrhage|Heavy bleeding
+hierarchy|A ranking from highest to lowest
+idiosyncrasy|An odd personal habit
+inoculate|To protect against disease with a vaccine
+irresistible|Too tempting to say no to
+liaison|A link or contact between groups
+maneuver/manoeuvre|A skillful movement
+millennium|A period of one thousand years
+miscellaneous|Of various kinds; mixed
+mnemonic|A trick to help you remember something
+onomatopoeia|A word that sounds like what it means, like buzz
+parallel|Lines that run side by side and never meet
+pharaoh|A ruler of ancient Egypt
+playwright|A person who creates scripts for the theater
+questionnaire|A survey form people fill out
+rendezvous|A meeting at a planned time and place
+reminiscence|A memory of past experiences
+renaissance|A revival of art and learning
+silhouette|A dark outline against a light background
+surveillance|Close watching of a person or place
+unnecessary|Not needed
+vengeance|Punishment for a wrong, done in return
+entrepreneur|A person who starts a business
+exhilarate|To make someone feel thrilled and lively
+handkerchief|A small square of cloth for wiping your nose
+kaleidoscope|A tube of mirrors that shows colorful patterns
+lieutenant|A military officer rank
+pneumonia|A serious infection of the lungs
+psychology|The study of the mind and behavior
+rhinoceros|A large animal with a horn on its nose
+sacrilegious|Disrespectful toward something sacred
+supersede|To take the place of something older
+unanimous|Agreed on by everyone
+vicious|Fierce and cruel
+xylophone|An instrument with wooden bars you strike
+zucchini|A long green summer squash
+bouquet|A bunch of flowers
+colonel|A high military officer rank
+dilemma|A hard choice between two options
+embarrassment|A feeling of shame or awkwardness
+hypocrisy|Claiming beliefs you do not actually follow
+indict|To formally charge someone with a crime
+itinerary|A plan for a trip
+memento|A keepsake that helps you remember something
+perseverance|Not giving up when things are hard
+pastime|A hobby
+referred|Sent or directed to someone else
+remembrance|A memory or keepsake of someone
+tyranny|Cruel and unfair rule
+`},
+{ key: 'impossible', name: 'Impossible', blurb: 'Contest words', color: '#E2264D', words: `
+chrysanthemum|A large, showy autumn flower
+connoisseur|An expert judge of food, art, or taste
+dachshund|A long dog with short legs, sometimes called a wiener dog
+fuchsia|A vivid purplish-pink color
+gnocchi|Small Italian potato dumplings
+labyrinth|A complicated maze
+lackadaisical|Lazy and without enthusiasm
+maelstrom|A powerful whirlpool
+malfeasance|Wrongdoing by a public official
+mausoleum|A grand building that holds a tomb
+mayonnaise|A creamy sauce made from eggs and oil
+minuscule|Extremely tiny
+myrrh|A fragrant resin from a tree
+ophthalmologist|A doctor who specializes in eyes
+paraphernalia|All the equipment needed for an activity
+phlegm|Thick mucus from your throat
+psychiatrist|A doctor who treats mental illness
+quinoa|A seed that is cooked and eaten like a grain
+sapphire|A precious blue gemstone
+supercilious|Acting as if you are better than others
+synecdoche|A figure of speech where a part stands for the whole
+Worcestershire|A tangy brown sauce named after an English county
+bourgeoisie|The middle class as a social group
+abscissa|The x-coordinate of a point on a graph
+euonym|A name that suits the person or thing perfectly
+epitome|A perfect example of something
+pterodactyl|A flying reptile from the age of dinosaurs
+acquiesce|To accept something without arguing
+bourgeois|Typical of the comfortable middle class
+cappuccino|Espresso coffee topped with frothy milk
+dumbbell|A short bar with a weight at each end
+facetious|Joking at the wrong time
+haphazard|Without any plan or order
+hydraulic|Powered by liquid under pressure
+incandescent|Glowing with heat
+jodhpurs|Riding pants that are loose above the knee and tight below
+larynx|The voice box in your throat
+nauseous|Feeling sick to your stomach
+obsequious|Too eager to please or obey
+pharmaceutical|Relating to medicines and drugs
+pseudonym|A made-up name used by an author
+rhododendron|A shrub with big clusters of bright flowers
+sarcophagus|A stone coffin
+scintillating|Sparkling, or brilliantly clever
+staphylococcus|A round bacterium that grows in grape-like clusters
+succinct|Brief and clear
+tsunami|A giant sea wave caused by an earthquake
+vacillate|To keep changing your mind
+vermilion/vermillion|A brilliant red color
+wainscot|Wooden paneling on the lower part of a wall
+chauffeur|A person paid to drive someone's car
+diphthong|A vowel sound that glides into another, like the oi in coin
+eczema|A skin condition that causes itchy, dry patches
+fluorescence|Light given off by a substance after it absorbs energy
+gubernatorial|Relating to a governor
+hemoglobin/haemoglobin|The protein in red blood cells that carries oxygen
+isthmus|A narrow strip of ground joining two larger areas
+kinesthetic/kinaesthetic|Relating to the sense of body movement
+loquacious|Very talkative
+pneumatic|Powered by compressed air
+quixotic|Hopeful and idealistic in an unrealistic way
+reconnaissance|Scouting an area to gather information
+triathlon|A race of swimming, cycling, and running
+abseil|To lower yourself down a cliff on a rope
+milieu|A person's social surroundings
+insouciant|Carefree and unconcerned
+lyceum|A hall for public lectures
+psoriasis|A skin disease with red, scaly patches
+`},
+{ key: 'extreme', name: 'Extreme', blurb: 'Champion words', color: '#C2259E', words: `
+appoggiatura|A grace note in music
+autochthonous|Native to the place where it is found
+stromuhr|An instrument that measures how fast blood flows
+cymotrichous|Having wavy hair
+guetapens|An ambush or trap
+knaidel/kneidel|A dumpling also called a matzo ball
+stichomythia|Fast-paced dialogue in alternating single lines
+feuilleton|A newspaper section for light fiction or criticism
+scherenschnitte|The art of cutting paper into detailed designs
+nunatak|A mountain peak that pokes up through an ice sheet
+gesellschaft|A society based on formal, impersonal relationships
+marocain|A ribbed crepe dress fabric
+koinonia|Christian fellowship or communion
+auslaut|The final sound of a word or syllable
+erysipelas|An acute skin infection with red, swollen patches
+bougainvillea/bougainvillaea|A tropical vine with bright papery flowers
+aiguillette|A braided cord worn on the shoulder of a uniform
+pendeloque|A pear-shaped gemstone
+palama|The webbing on the feet of water birds
+cernuous|Drooping or nodding, like some flowers
+odylic|Relating to a supposed natural force called od
+murraya|A tropical tree with fragrant white flowers
+psammophile|A plant or animal that thrives in sandy places
+succedaneum|A substitute
+prospicience|The act of looking forward; foresight
+pococurante|Indifferent; not caring
+logorrhea/logorrhoea|Excessive, nonstop talking
+vivisepulture|The act of burying someone alive
+chiaroscurist|An artist who uses strong contrasts of light and shadow
+elucubrate|To work something out through long, hard study
+antediluvian|Extremely old-fashioned
+weltanschauung|A complete view of the world and life
+xanthosis|A yellowish discoloration of the skin
+smaragdine|Emerald green
+serrefine|Tiny forceps for clamping a blood vessel
+vouchsafe|To grant or give graciously
+spoliator|Someone who plunders or ruins
+eudaemonic/eudemonic|Producing happiness and well-being
+ratoon|A new shoot that grows from the root of a crop like sugarcane
+sphygmomanometer|An instrument for measuring blood pressure
+syzygy|An alignment of three bodies in space, like the sun, moon, and Earth
+mamihlapinatapai|A look shared by two people, each hoping the other will act first
+daguerreotype|An early photograph made on a silver-coated plate
+abecedarian|A person learning the alphabet; a beginner
+phthisis|A wasting disease, especially tuberculosis
+chthonic|Relating to the underworld
+ptarmigan|A grouse whose feathers turn white in winter
+zwieback|A sweetened bread that is baked, sliced, and toasted
+bdellium|A fragrant gum resin
+pfeffernuss|A small, spiced holiday cookie
+schadenfreude|Pleasure at someone else's misfortune
+guerdon|A reward
+demarche|A diplomatic step or move
+odontalgia|A toothache
+fibranne|A fabric made of spun rayon
+elegiacal|Expressing sorrow; mournful
+antipyretic|A medicine that reduces fever
+`},
+{ key: 'insane', name: 'Insane', blurb: '17 to 28 letters', color: '#7B3FE4', words: `
+antidisestablishmentarianism|Opposition to removing the Church of England's official status
+honorificabilitudinitatibus|A very long Latin-style word Shakespeare used in a comedy
+electroencephalographically|By recording brain waves
+spectrophotofluorometrically|By measuring the glow a substance gives off
+psychoneuroendocrinological|Relating to how the mind, nerves, and hormones interact
+thyroparathyroidectomized/thyroparathyroidectomised|Having had certain neck glands surgically removed
+esophagogastroduodenoscopy/oesophagogastroduodenoscopy|A camera exam of the throat, stomach, and upper intestine
+radioimmunoelectrophoresis|A lab method that sorts proteins and detects them with tagged antibodies
+psychophysicotherapeutics|Treatment that works on both the mind and the body
+immunoelectrophoretically|By a lab method that sorts proteins with current and antibodies
+hydrochlorofluorocarbon|A refrigerant chemical used to replace older ozone-harming gases
+dichlorodifluoromethane|A refrigerant gas known as CFC-12
+electroencephalography|A test that records brain waves
+otorhinolaryngological|Relating to ear, nose, and throat medicine
+counterrevolutionaries|People who try to undo a political uprising
+deinstitutionalization/deinstitutionalisation|Moving people out of large care facilities into the community
+incomprehensibilities|Things that cannot be understood
+uncharacteristically|In a way that is not typical of someone
+internationalization/internationalisation|Adapting a product for use around the world
+compartmentalization/compartmentalisation|Dividing something into separate sections
+paraskevidekatriaphobia|Fear of Friday the thirteenth
+triskaidekaphobia|Fear of the number thirteen
+otorhinolaryngologist|An ear, nose, and throat doctor
+unconstitutionally|In a way that breaks a nation's founding law
+disproportionately|Out of balance in size or amount
+telecommunications|Sending messages over long distances by phone, radio, or internet
+indistinguishable|Impossible to tell apart
+interdisciplinary|Combining several fields of study
+sesquipedalianism|The habit of using very long words
+pneumoencephalography|An old brain X-ray method that used air
+magnetohydrodynamics|The physics of electrically conducting fluids
+laryngotracheobronchitis|Swelling of the voice box and airways, also called croup
+ethylenediaminetetraacetate|A chemical that grabs onto metal atoms, known as EDTA
+pseudohypoparathyroidism|A condition where the body ignores a key gland hormone
+polytetrafluoroethylene|The slippery coating on nonstick pans, known as PTFE
+chlorofluorocarbon|A gas once used in spray cans that harms the ozone layer
+electrocardiogram|A test that records the heartbeat
+institutionalization/institutionalisation|Placing someone in a care facility, or making a practice official
+antiestablishmentarianism|Opposition to traditional power and authority
+transubstantiation|The belief that bread and wine truly become the body and blood of Christ
+microspectrophotometry|Measuring how tiny samples absorb light
+`},
+{ key: 'master', name: 'Master', blurb: 'Longest words', color: '#2A1A0A', dark: true, words: `
+hexakosioihexekontahexaphobia|Fear of the number 666
+floccinaucinihilipilification|Deciding that something is worthless
+pseudopseudohypoparathyroidism|A rare inherited condition that looks like a gland disorder but has normal blood chemistry
+dichlorodiphenyltrichloroethane|A banned insecticide better known as DDT
+supercalifragilisticexpialidocious|A made-up word from a famous movie musical meaning wonderful
+hippopotomonstrosesquippedaliophobia/hippopotomonstrosesquipedaliophobia|Fear of long words
+hepaticocholangiocholecystenterostomies|Surgeries that connect bile ducts and the gallbladder to the intestine
+pneumonoultramicroscopicsilicovolcanoconiosis/pneumonoultramicroscopicsilicovolcanokoniosis|A lung disease from breathing in very fine ash and dust
+Chargoggagoggmanchauggagoggchaubunagungamaugg|A lake in Massachusetts with a famously long name
+aequeosalinocalcalinosetaceoaluminosocupreovitriolic|An 18th-century word describing the mineral water at a spa
+Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch|A village in Wales with the longest place name in Europe
+Taumatawhakatangihangakoauauotamateaturipukakapikimaungahoronukupokaiwhenuakitanatahu|A hill in New Zealand with one of the longest place names in the world
+`},
+{ key: 'random', name: 'Randomized', blurb: 'Any level', color: 'url(#sb-rainbow)', bg: 'linear-gradient(135deg,#FF5A5F,#FFB703 30%,#4CC94F 55%,#2F8CFF 80%,#9B4DFF)', words: '' }
+];
+
+/* =====================================================================
+   Everything below runs the game.
+   ===================================================================== */
+const PROTO = 1;
+const TEST = (window.SB_TEST && typeof window.SB_TEST === 'object') ? window.SB_TEST : null;
+if (TEST && TEST.config) Object.assign(CONFIG, TEST.config);
+const TIME = Object.assign({
+  intro: 3500, revealOk: 2400, revealBad: 3800, over: 9000, resume: 4000,
+  grace: 1200, hostSilence: 12000, clientSilence: 12000, ping: 2500, rejoin: 15000, dropped: 10000
+}, (TEST && TEST.time) || {});
+
+function parseWords(text) {
+  const out = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line || line.charAt(0) === '#') continue;
+    const parts = line.split('|');
+    const forms = parts[0].split('/').map(s => s.trim()).filter(Boolean);
+    if (!forms.length) continue;
+    out.push({ word: forms[0], forms, def: (parts[1] || '').trim(), say: (parts[2] || '').trim() || forms[0] });
+  }
+  return out;
+}
+TIERS.forEach((t, i) => { t.i = i; t.list = parseWords(t.words || ''); if (!t.bg) t.bg = t.color; });
+const RANDOM_TIER = TIERS.length - 1;
+
+/* ---------- small helpers ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rand = n => Math.floor(Math.random() * n);
+const pickOne = a => a[rand(a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function uid() { const b = new Uint8Array(8); crypto.getRandomValues(b); return Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); }
+function hash(s) { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k of Object.keys(attrs)) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+function icon(id, cls) {
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+  if (cls) s.setAttribute('class', cls);
+  const u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#' + id); s.append(u);
+  return s;
+}
+const HEX_POINTS = '50,0 100,28.87 100,86.6 50,115.47 0,86.6 0,28.87';
+function hexSvg(fill, withPulse) {
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', '-3 -3 106 128'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+  const poly = (cls, extra) => {
+    const p = document.createElementNS(NS, 'polygon');
+    p.setAttribute('points', HEX_POINTS); p.setAttribute('class', cls);
+    for (const k in extra || {}) p.setAttribute(k, extra[k]);
+    s.append(p); return p;
+  };
+  poly('shade', { transform: 'translate(0 7)' });
+  poly('ring');
+  if (withPulse) poly('pulse');
+  poly('face', fill ? { fill } : null);
+  return s;
+}
+function lettersText(n) { return n === 1 ? '1 letter' : n + ' letters'; }
+function ordinal(n) { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+let toastT = 0;
+function toast(msg) {
+  let t = $('.toast'); if (!t) { t = h('div', { class: 'toast', role: 'status' }); document.body.append(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600);
+}
+function openDialog(d) { if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); } else d.setAttribute('open', ''); }
+function closeDialog(d) {
+  if (!d) return;
+  if (typeof d.close === 'function') { if (d.open) d.close(); }
+  else if (d.hasAttribute('open')) { d.removeAttribute('open'); d.dispatchEvent(new Event('close')); }
+}
+function dialogOpen() { return $$('dialog.dlg').some(d => d.open || d.hasAttribute('open')); }
+
+/* ---------- spelling checks ---------- */
+function norm(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
+function cleanTyped(s) { return String(s == null ? '' : s).replace(/[^\p{L}]/gu, '').slice(0, 100); }
+function isCorrect(entry, text) { const t = norm(text); return !!t && entry.forms.some(f => norm(f) === t); }
+function editDistance(a, b) {
+  const m = b.length; let prev = Array.from({ length: m + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= m; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[m];
+}
+function closestForm(forms, typed) {
+  let best = forms[0], bd = Infinity;
+  for (const f of forms) { const d = editDistance(typed, norm(f)); if (d < bd) { bd = d; best = f; } }
+  return best;
+}
+// Lines up what was typed against the right spelling so wrong letters can be highlighted.
+function align(a, b) {
+  const n = a.length, m = b.length;
+  const dp = []; for (let i = 0; i <= n; i++) { dp.push(new Array(m + 1).fill(0)); dp[i][0] = i; }
+  for (let j = 0; j <= m; j++) dp[0][j] = j;
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  const aOk = new Array(n).fill(false), bOk = new Array(m).fill(false);
+  let i = n, j = m;
+  while (i > 0 && j > 0) {
+    if (a[i - 1] === b[j - 1] && dp[i][j] === dp[i - 1][j - 1]) { aOk[i - 1] = bOk[j - 1] = true; i--; j--; }
+    else if (dp[i][j] === dp[i - 1][j - 1] + 1) { i--; j--; }
+    else if (dp[i][j] === dp[i - 1][j] + 1) i--;
+    else j--;
+  }
+  return { aOk, bOk };
+}
+function xorKey(key, i) { return ((key * 31 + i * 7) & 15) + 1; }
+function enc(str, key) { let o = ''; for (let i = 0; i < str.length; i++) o += String.fromCharCode(str.charCodeAt(i) ^ xorKey(key, i)); try { return btoa(o); } catch (e) { return ''; } }
+function dec(b64, key) { let s; try { s = atob(String(b64 || '')); } catch (e) { return ''; } let o = ''; for (let i = 0; i < s.length; i++) o += String.fromCharCode(s.charCodeAt(i) ^ xorKey(key, i)); return o; }
+
+/* ---------- storage ---------- */
+const Store = {
+  get(k, d) { try { const v = localStorage.getItem('sbee:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('sbee:' + k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
+};
+const DEFAULT_VOICE = { rate: 1, pitch: 1, volume: 1, voice: '' };
+const Settings = Object.assign({}, DEFAULT_VOICE, { sfx: true, others: true, flash: false }, Store.get('settings', {}) || {});
+const saveSettings = () => Store.set('settings', Settings);
+const Records = Store.get('records', {}) || {};
+
+/* ---------- names ---------- */
+const ADJ = ['Buzzy', 'Sunny', 'Swift', 'Clever', 'Brave', 'Lucky', 'Fuzzy', 'Mighty', 'Jolly', 'Zippy', 'Golden', 'Happy', 'Bouncy', 'Cosmic', 'Turbo', 'Witty', 'Nimble', 'Plucky', 'Snappy', 'Sparkly', 'Speedy', 'Chill', 'Rapid', 'Royal'];
+const NOUN = ['Bee', 'Otter', 'Panda', 'Fox', 'Koala', 'Hornet', 'Gecko', 'Falcon', 'Badger', 'Llama', 'Narwhal', 'Puffin', 'Wombat', 'Lynx', 'Beetle', 'Penguin', 'Raccoon', 'Tiger', 'Moose', 'Bison', 'Comet', 'Rocket', 'Pixel', 'Wizard'];
+function randomName() { return pickOne(ADJ) + pickOne(NOUN) + (10 + rand(90)); }
+const rot13 = s => s.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97));
+const BAD_PARTS = 'shpx fuvg ovgpu phag avttre avttn snttbg chffl juber fyhg onfgneq cravf intvan cbea uvgyre jnaxre ergneq zbgures qvyqb wvmm'.split(' ').map(rot13);
+const BAD_WORDS = new Set('qvpx encr anmv pbpx frk gjng xlf obbo ahqr snt nff nany gvgf ubeal ubr xxx vfvf'.split(' ').map(rot13));
+function unleet(s) { return s.replace(/[0@]/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/[5$]/g, 's').replace(/7/g, 't'); }
+function isRude(name) {
+  const flat = unleet(name.toLowerCase()).replace(/[^a-z]/g, '');
+  if (BAD_PARTS.some(b => flat.includes(b))) return true;
+  const tokens = name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[\s_.\-]+/).map(t => unleet(t).replace(/[^a-z]/g, '')).filter(Boolean);
+  return tokens.some(t => BAD_WORDS.has(t) || BAD_WORDS.has(t.replace(/s$/, '')));
+}
+function cleanName(raw) {
+  const s = String(raw == null ? '' : raw).normalize('NFKC').replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim();
+  if (s.length < 2 || isRude(s)) return null;
+  return s;
+}
+const MY_PID = uid();
+const Profile = { name: cleanName(Store.get('name', '')) || randomName() };
+
+/* =====================================================================
+   VOICE (text-to-speech)
+   ===================================================================== */
+const Speech = {
+  ok: typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined',
+  voices: [], voice: null, onchange: null, keep: null, unlocked: false,
+  init() {
+    if (!this.ok) return;
+    const load = () => {
+      let all = [];
+      try { all = speechSynthesis.getVoices() || []; } catch (e) { all = []; }
+      const english = all.filter(v => /^en([-_]|$)/i.test(v.lang || ''));
+      const list = english.length ? english : all;
+      const sig = list.map(v => v.voiceURI).join('|');
+      if (sig === this.sig) return;
+      this.sig = sig;
+      this.voices = list.slice().sort((a, b) => voiceScore(b) - voiceScore(a) || String(a.name).localeCompare(String(b.name)));
+      this.choose();
+      if (this.onchange) this.onchange();
+    };
+    load();
+    try { speechSynthesis.addEventListener('voiceschanged', load); } catch (e) { speechSynthesis.onvoiceschanged = load; }
+    [300, 1200, 3000].forEach(ms => setTimeout(load, ms));
+  },
+  choose() {
+    const v = Settings.voice && this.voices.find(x => x.voiceURI === Settings.voice || x.name === Settings.voice);
+    this.voice = v || this.voices[0] || null; // the list is sorted best voice first
+  },
+  available() { return this.ok && this.voices.length > 0; },
+  speak(text, opts) {
+    opts = opts || {};
+    if (!this.ok || !text) { if (opts.onend) opts.onend(); return false; }
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      if (this.voice) { u.voice = this.voice; u.lang = this.voice.lang; } else u.lang = 'en-US';
+      u.rate = clamp(Settings.rate * (opts.slow ? 0.55 : 1), 0.3, 2);
+      u.pitch = clamp(Number(Settings.pitch) || 1, 0.1, 2);
+      u.volume = clamp(Number(Settings.volume) || 1, 0, 1);
+      u.onstart = () => { if (opts.onstart) opts.onstart(); };
+      u.onend = u.onerror = () => { if (opts.onend) opts.onend(); };
+      this.keep = u; // keeps Chrome from dropping the utterance early
+      setTimeout(() => { try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) { /* ignore */ } }, 40);
+      return true;
+    } catch (e) { if (opts.onend) opts.onend(); return false; }
+  },
+  stop() { if (this.ok) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } } },
+  unlock() {
+    if (this.unlocked || !this.ok) return; this.unlocked = true;
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* ignore */ }
+  }
+};
+// Higher score = better sounding. Natural/neural voices beat the old robotic ones.
+const NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley)\b/i;
+function voiceScore(v) {
+  const name = String(v.name || ''), lang = String(v.lang || '').toLowerCase().replace('_', '-');
+  let s = lang === 'en-us' ? 3 : lang === 'en-gb' ? 2 : lang.indexOf('en') === 0 ? 1 : -5;
+  if (/natural|neural/i.test(name)) s += 12;
+  else if (/premium|enhanced/i.test(name)) s += 10;
+  else if (/^google/i.test(name)) s += 7;
+  else if (/\b(samantha|ava|allison|susan|tom|alex|daniel|karen|moira|tessa|serena|fiona|evan|nathan|zoe|siri)\b/i.test(name)) s += 5;
+  if (NOVELTY.test(name)) s -= 20;
+  if (v.default) s += 1;
+  return s;
+}
+function voiceLabel(v) {
+  const name = String(v.name || 'Voice').replace(/^Microsoft\s+/i, '').replace(/\s+Online\s*\(Natural\)/i, ' (Natural)').replace(/\s+-\s+English.*$/i, '').replace(/^Google (US|UK) English\s*/i, 'Google ').trim();
+  const region = String(v.lang || '').replace('_', '-').split('-')[1] || '';
+  const places = { US: 'US', GB: 'UK', AU: 'Australia', IN: 'India', IE: 'Ireland', ZA: 'South Africa', NZ: 'New Zealand', CA: 'Canada', SG: 'Singapore', HK: 'Hong Kong', PH: 'Philippines', NG: 'Nigeria', KE: 'Kenya', TZ: 'Tanzania' };
+  return { name, place: places[region.toUpperCase()] || region.toUpperCase() || 'English', best: /natural|neural|premium|enhanced|^google/i.test(String(v.name || '')) };
+}
+function speakOut(text, slow, btn) {
+  if (!Speech.available()) return false;
+  let stopT = 0;
+  const off = () => { clearTimeout(stopT); if (btn) btn.classList.remove('talking'); };
+  if (btn) btn.classList.add('talking');
+  stopT = setTimeout(off, 9000);
+  return Speech.speak(text, { slow, onend: off });
+}
+function flashWord(el, word) {
+  el.textContent = word; el.hidden = false;
+  clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 1700);
+}
+
+/* =====================================================================
+   SOUND EFFECTS (made with code, no audio files)
+   ===================================================================== */
+const Sfx = {
+  ctx: null,
+  ac() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { this.ctx = new AC(); } catch (e) { return null; } }
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    return this.ctx;
+  },
+  note(freq, at, dur, type, vol, slide) {
+    const c = this.ac(); if (!c) return;
+    const t0 = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+  },
+  play(name) {
+    if (!Settings.sfx) return;
+    try {
+      switch (name) {
+        case 'ok': this.note(784, 0, 0.13, 'triangle', 0.14); this.note(1175, 0.09, 0.24, 'triangle', 0.14); break;
+        case 'bad': this.note(233, 0, 0.26, 'square', 0.05, -80); this.note(156, 0.15, 0.34, 'square', 0.05, -50); break;
+        case 'tick': this.note(1450, 0, 0.04, 'square', 0.025); break;
+        case 'turn': this.note(660, 0, 0.1, 'sine', 0.12); this.note(990, 0.1, 0.18, 'sine', 0.12); break;
+        case 'win': [523, 659, 784, 1047].forEach((f, i) => this.note(f, i * 0.11, 0.28, 'triangle', 0.13)); break;
+        case 'join': this.note(880, 0, 0.08, 'sine', 0.06); this.note(1320, 0.07, 0.1, 'sine', 0.05); break;
+        case 'click': this.note(620, 0, 0.035, 'sine', 0.05); break;
+        case 'fast': this.note(1568, 0.2, 0.12, 'triangle', 0.09); this.note(2093, 0.28, 0.18, 'triangle', 0.08); break;
+        case 'best': [1047, 1319, 1568, 2093].forEach((f, i) => this.note(f, 0.2 + i * 0.07, 0.2, 'triangle', 0.09)); break;
+      }
+    } catch (e) { /* audio not available */ }
+  }
+};
+
+/* =====================================================================
+   TIMER BAR
+   ===================================================================== */
+class Countdown {
+  constructor(bar, handlers) { this.bar = bar; this.fill = bar.querySelector('.timer-fill'); this.h = handlers || {}; this.running = false; this.paused = null; }
+  start(total, remaining) {
+    this.stop();
+    this.total = Math.max(1, total);
+    const left = remaining == null ? total : remaining;
+    this.end = performance.now() + left; this.running = true; this.paused = null; this.lastSec = null;
+    this.backup = setTimeout(() => this.check(), left + 60);
+    const step = () => { if (!this.running) return; this.check(); if (this.running) this.raf = requestAnimationFrame(step); };
+    this.raf = requestAnimationFrame(step);
+    this.check();
+  }
+  check() {
+    if (!this.running) return;
+    const left = this.end - performance.now(), frac = clamp(left / this.total, 0, 1);
+    this.fill.style.transform = 'scaleX(' + frac.toFixed(4) + ')';
+    this.bar.dataset.level = frac < 0.25 ? 'low' : frac < 0.5 ? 'mid' : 'high';
+    const sec = Math.ceil(left / 1000);
+    if (sec !== this.lastSec) { this.lastSec = sec; if (this.h.onTick) this.h.onTick(sec); }
+    if (left <= 0) { this.stop(); if (this.h.onExpire) this.h.onExpire(); }
+  }
+  stop() { this.running = false; cancelAnimationFrame(this.raf); clearTimeout(this.backup); }
+  pause() { if (!this.running) return; this.paused = Math.max(0, this.end - performance.now()); this.stop(); }
+  resume() { if (this.paused == null) return; const p = this.paused; this.paused = null; this.start(this.total, p); }
+  full() { this.stop(); this.fill.style.transform = 'scaleX(1)'; this.bar.dataset.level = 'high'; }
+}
+
+/* =====================================================================
+   SHARED PIECES: letter tiles, results, honeycomb boards
+   ===================================================================== */
+function tileSize(len) { const perLine = Math.min(Math.max(len, 9), 20); return clamp(Math.floor(580 / perLine) - 4, 18, 44); }
+function makeTiles(letters, marks, cls) {
+  const box = h('div', { class: 'tiles' + (cls ? ' ' + cls : '') });
+  box.style.setProperty('--ts', tileSize(letters.length) + 'px');
+  Array.from(letters).forEach((ch, i) => box.append(h('span', { class: 'tile' + (marks && marks[i] ? ' ' + marks[i] : ''), text: ch })));
+  return box;
+}
+/* ---------- words per minute ----------
+   WPM counts 5 letters as one word, timed from the first letter typed to pressing Enter. */
+function calcWpm(letters, ms) { if (!letters || !(ms > 0)) return 0; return clamp(Math.round(letters * 12000 / Math.max(ms, 80)), 1, 400); }
+const WPM_LEVELS = [[0, 'Warming up'], [25, 'Steady'], [45, 'Quick'], [65, 'Fast'], [85, 'Blazing'], [110, 'Lightning'], [150, 'Unreal']];
+function wpmRating(w) { let level = 0; WPM_LEVELS.forEach((x, i) => { if (w >= x[0]) level = i; }); return { level, label: WPM_LEVELS[level][1] }; }
+function countUp(el, to) {
+  el.textContent = String(to);
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t0 = performance.now(), dur = 650;
+  el.textContent = '0';
+  const step = now => { const k = Math.min(1, (now - t0) / dur); el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  setTimeout(() => { el.textContent = String(to); }, dur + 80);
+}
+function speedBadge(wpm, note) {
+  const r = wpmRating(wpm), num = h('b', { class: 'sp-num' });
+  const pill = h('div', { class: 'speed', 'data-level': r.level, role: 'img', 'aria-label': wpm + ' words per minute, ' + r.label },
+    h('span', { class: 'sp-fill', 'aria-hidden': 'true' }), num, h('span', { class: 'sp-unit', text: 'WPM' }), h('span', { class: 'sp-rate', text: r.label }));
+  pill.style.setProperty('--fill', Math.min(1, wpm / 160).toFixed(3));
+  countUp(num, wpm);
+  const wrap = h('div', { class: 'speed-wrap' }, pill);
+  if (note) wrap.append(h('p', { class: 'sp-note', text: note }));
+  return wrap;
+}
+function bestWpm(key) { const r = Records[key]; return (r && r.wpm) || 0; }
+// Saves a personal best; returns true only when an earlier best was beaten.
+function saveWpm(key, wpm) {
+  const was = bestWpm(key);
+  if (!wpm || wpm <= was) return false;
+  Records[key] = Object.assign({}, Records[key], { wpm });
+  Store.set('records', Records);
+  return was > 0;
+}
+function noPaste(inp) {
+  const stop = e => e.preventDefault();
+  inp.addEventListener('paste', stop);
+  inp.addEventListener('drop', stop);
+  inp.addEventListener('beforeinput', e => { if (/^insertFrom(Paste|Drop)|^insertReplacementText/.test(e.inputType || '')) e.preventDefault(); });
+}
+function showResult(box, r) {
+  box.textContent = ''; box.hidden = false;
+  box.className = 'result ' + (r.ok ? 'ok' : 'bad');
+  box.append(h('p', { class: 'result-head', text: r.head }));
+  if (r.sub) box.append(h('p', { class: 'result-sub', text: r.sub }));
+  const typed = norm(r.text);
+  const forms = r.forms && r.forms.length ? r.forms : [r.word];
+  if (r.ok) {
+    box.append(makeTiles(forms.find(f => norm(f) === typed) || r.word, null, 'good'));
+  } else {
+    const target = closestForm(forms, typed);
+    const al = align(typed, norm(target));
+    box.append(makeTiles(target, al.bOk.map(k => (k ? '' : 'miss'))));
+    const att = h('div', { class: 'attempt' });
+    if (typed) {
+      att.append(h('span', { class: 'att-label', text: r.mine ? 'You typed' : 'They typed' }));
+      att.append(makeTiles(typed, al.aOk.map(k => (k ? '' : 'wrong'))));
+    } else {
+      att.append(h('span', { class: 'att-label', text: r.timeout ? 'Time ran out before anything was typed' : 'Nothing was typed' }));
+    }
+    box.append(att);
+  }
+  if (r.ok && r.wpm) box.append(speedBadge(r.wpm, r.wpmNote));
+  if (r.def) box.append(h('p', { class: 'result-def', text: r.def }));
+  if (r.button) box.append(r.button);
+}
+function makeSpeaker(btn) {
+  btn.textContent = '';
+  btn.append(hexSvg(null, true), icon('i-speaker', 'icon'));
+}
+function makeHex(i, opts) {
+  const t = TIERS[i];
+  const b = h('button', { type: 'button', class: 'hex' + (t.dark ? ' dark' : ''), 'data-tier': i, style: '--i:' + i });
+  b.append(hexSvg(t.color));
+  const lbl = h('span', { class: 'lbl' }, h('span', { class: 'nm', text: t.name }), h('small', { class: 'bl', text: t.blurb }));
+  const badge = opts.badge ? opts.badge(i) : '';
+  if (badge) lbl.append(h('span', { class: 'rec', text: badge }));
+  b.append(lbl, h('span', { class: 'votes', hidden: true }));
+  b.setAttribute('aria-label', t.name + ', ' + t.blurb + (badge ? ', ' + badge : ''));
+  b.addEventListener('click', () => { if (opts.onPick) opts.onPick(i); });
+  return b;
+}
+function buildBoard(el, opts) {
+  const width = el.clientWidth || (el.parentElement && el.parentElement.clientWidth) || 600;
+  const rows = width < 470 ? [2, 3, 2, 3] : [3, 4, 3];
+  const most = Math.max.apply(null, rows);
+  const hw = Math.floor(Math.min(opts.max || 138, width / (most * 1.05 + 0.05)));
+  el.style.setProperty('--hw', hw + 'px');
+  el.textContent = '';
+  el.classList.toggle('intro', !!opts.intro);
+  let i = 0;
+  for (const n of rows) {
+    const row = h('div', { class: 'row' });
+    for (let k = 0; k < n && i < TIERS.length; k++, i++) row.append(makeHex(i, opts));
+    el.append(row);
+  }
+  el._opts = Object.assign({}, opts, { intro: false });
+  if (opts.update) opts.update(el);
+}
+let resizeT = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => { for (const el of $$('.board')) if (el._opts && el.offsetParent) buildBoard(el, el._opts); }, 160);
+});
+
+/* =====================================================================
+   SCREENS + HOME + SETTINGS
+   ===================================================================== */
+const App = {
+  cur: 'home',
+  show(name) {
+    for (const s of $$('.screen')) s.hidden = s.id !== 'screen-' + name;
+    this.cur = name;
+    window.scrollTo(0, 0);
+    if (name === 'solo') Solo.renderPick();
+    if (name === 'mp') $('#mp-voice-warning').hidden = Speech.available();
+  }
+};
+
+const Home = {
+  init() {
+    const inp = $('#name-input');
+    inp.value = Profile.name;
+    inp.addEventListener('change', () => this.commit());
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); inp.blur(); } });
+    $('#name-reroll').addEventListener('click', () => { Profile.name = randomName(); inp.value = Profile.name; Store.set('name', Profile.name); $('#name-note').textContent = ''; });
+    $('#go-solo').addEventListener('click', () => { this.commit(); App.show('solo'); });
+    $('#go-multi').addEventListener('click', () => { if (this.commit()) App.show('mp'); });
+  },
+  commit() {
+    const inp = $('#name-input');
+    const c = cleanName(inp.value);
+    if (!c) { $('#name-note').textContent = 'Names need 2 to 16 letters or numbers, and must be friendly.'; inp.value = Profile.name; return false; }
+    Profile.name = c; inp.value = c; Store.set('name', c); $('#name-note').textContent = '';
+    return true;
+  }
+};
+
+const SettingsUI = {
+  showAll: false, changed: false, pausedSolo: false,
+  init() {
+    const dlg = $('#dlg-settings');
+    const sample = () => speakOut('Your word is honeycomb.', false, null);
+    const slider = (id, key, label) => {
+      const el = $(id);
+      el.addEventListener('input', () => { Settings[key] = Number(el.value); saveSettings(); this.changed = true; this.labels(); });
+      el.addEventListener('change', () => sample());
+    };
+    slider('#set-rate', 'rate'); slider('#set-pitch', 'pitch'); slider('#set-vol', 'volume');
+    $('#set-test').addEventListener('click', () => { if (!sample()) toast('No voice is available in this browser.'); });
+    $('#set-reset').addEventListener('click', () => {
+      Object.assign(Settings, DEFAULT_VOICE); saveSettings(); Speech.choose(); this.changed = true; this.fill(); sample();
+    });
+    $('#set-more').addEventListener('click', () => { this.showAll = !this.showAll; this.renderVoices(); });
+    $('#set-sfx').addEventListener('change', e => { Settings.sfx = e.target.checked; saveSettings(); if (Settings.sfx) Sfx.play('ok'); });
+    $('#set-others').addEventListener('change', e => { Settings.others = e.target.checked; saveSettings(); });
+    $('#set-flash').addEventListener('change', e => { Settings.flash = e.target.checked; saveSettings(); });
+    Speech.onchange = () => { if (dlg.open) this.renderVoices(); };
+    $$('[data-open]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.open === 'settings') this.open(); else openDialog($('#dlg-help'));
+    }));
+    $$('[data-close]').forEach(b => b.addEventListener('click', () => closeDialog(b.closest('dialog'))));
+    $$('dialog.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d) closeDialog(d); }));
+    dlg.addEventListener('close', () => this.closed());
+  },
+  open() {
+    this.changed = false;
+    // Pause the singleplayer timer while settings are open.
+    if (App.cur === 'play' && Solo.phase === 'answer' && Solo.timer.running) { Solo.timer.pause(); this.pausedSolo = true; }
+    this.fill();
+    openDialog($('#dlg-settings'));
+  },
+  closed() {
+    if (this.pausedSolo) { this.pausedSolo = false; if (App.cur === 'play' && Solo.phase === 'answer') Solo.timer.resume(); }
+    if (App.cur === 'play' && Solo.phase === 'answer') {
+      $('#play-input').focus({ preventScroll: true });
+      if (this.changed) Solo.say(false);
+    } else if (App.cur === 'room' && MP.cur && MP.s && MP.s.phase === 'turn') {
+      if (MP.cur.mine) $('#turn-input').focus({ preventScroll: true });
+      if (this.changed) MP.say(false, true);
+    }
+  },
+  fill() {
+    $('#set-rate').value = Settings.rate;
+    $('#set-pitch').value = Settings.pitch;
+    $('#set-vol').value = Settings.volume;
+    $('#set-sfx').checked = !!Settings.sfx;
+    $('#set-others').checked = !!Settings.others;
+    $('#set-flash').checked = !!Settings.flash;
+    this.labels();
+    this.renderVoices();
+  },
+  labels() {
+    const r = Number(Settings.rate), p = Number(Settings.pitch);
+    $('#set-rate-v').textContent = (Math.abs(r - 1) < 0.03 ? 'Normal' : r < 1 ? 'Slower' : 'Faster') + ' (' + r.toFixed(2).replace(/0$/, '') + 'x)';
+    $('#set-pitch-v').textContent = Math.abs(p - 1) < 0.03 ? 'Normal' : p < 1 ? 'Deeper' : 'Higher';
+    $('#set-vol-v').textContent = Math.round(Number(Settings.volume) * 100) + '%';
+  },
+  renderVoices() {
+    const box = $('#set-voices'), more = $('#set-more');
+    box.textContent = '';
+    if (!Speech.available()) {
+      $('#set-note').textContent = 'This browser has no text-to-speech voices, so words flash on screen instead. Chrome, Edge, and Safari have built-in voices.';
+      more.hidden = true;
+      return;
+    }
+    $('#set-note').textContent = 'Tap a voice to hear it. Each browser and device comes with its own voices, and the best ones are at the top.';
+    const all = Speech.voices, LIMIT = 8;
+    let shown = this.showAll ? all : all.slice(0, LIMIT);
+    if (Speech.voice && shown.indexOf(Speech.voice) === -1) shown = shown.concat([Speech.voice]);
+    for (const v of shown) {
+      const lab = voiceLabel(v), on = v === Speech.voice;
+      const input = h('input', { type: 'radio', name: 'sb-voice', value: v.voiceURI });
+      input.checked = on;
+      const row = h('label', { class: 'voice' + (on ? ' on' : '') }, input, h('span', { class: 'v-name', text: lab.name }),
+        h('span', { class: 'v-tags' }, lab.best ? h('span', { class: 'v-tag best', text: 'Best' }) : null, h('span', { class: 'v-tag', text: lab.place })));
+      input.addEventListener('change', () => {
+        Settings.voice = v.voiceURI; saveSettings(); Speech.choose(); this.changed = true;
+        $$('.voice', box).forEach(el => el.classList.toggle('on', el.contains(input)));
+        speakOut('Your word is honeycomb.', false, null);
+      });
+      box.append(row);
+    }
+    more.hidden = all.length <= LIMIT;
+    more.textContent = this.showAll ? 'Show fewer voices' : 'Show all ' + all.length + ' voices';
+  }
+};
+
+/* =====================================================================
+   SINGLEPLAYER
+   ===================================================================== */
+function bindSeg(el, value, onChange) {
+  const btns = $$('button', el);
+  const sync = v => btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+  sync(value);
+  btns.forEach(b => b.addEventListener('click', () => { sync(b.dataset.v); onChange(Number(b.dataset.v)); }));
+}
+function recordBadge(i) {
+  const r = Records[TIERS[i].key]; if (!r) return '';
+  return r.perfect ? 'Perfect' : r.cleared ? 'Cleared' : r.best ? 'Best ' + r.best : '';
+}
+function soloMs(len) { return Math.min(80000, 12000 + 700 * len); }
+
+const Solo = {
+  opts: Object.assign({ count: 10, lives: 1, timer: 1 }, Store.get('solo', {}) || {}),
+  tier: 0, decks: {}, cur: null, i: 0, ok: 0, lives: 1, misses: 0, missed: [], phase: 'idle', autoT: 0, resultAt: 0, t0: 0, wpms: [], prevBest: 0,
+  init() {
+    const save = () => Store.set('solo', this.opts);
+    bindSeg($('#opt-count'), this.opts.count, v => { this.opts.count = v; save(); });
+    bindSeg($('#opt-lives'), this.opts.lives, v => { this.opts.lives = v; save(); });
+    bindSeg($('#opt-timer'), this.opts.timer, v => { this.opts.timer = v; save(); });
+    makeSpeaker($('#play-speak'));
+    this.timer = new Countdown($('#play-timer'), {
+      onExpire: () => this.submit(true),
+      onTick: s => { if (this.phase === 'answer' && s > 0 && s <= 5) Sfx.play('tick'); }
+    });
+    const inp = $('#play-input');
+    // Enter and the Spell it button are handled directly (not through a form),
+    // so they also work when the page is embedded somewhere that blocks forms.
+    const act = () => {
+      if (this.phase === 'answer') this.submit(false);
+      else if (this.phase === 'result' && performance.now() - this.resultAt > 300) this.advance();
+    };
+    $('#play-submit').addEventListener('click', act);
+    inp.addEventListener('input', () => {
+      const v = cleanTyped(inp.value); if (v !== inp.value) inp.value = v;
+      if (!this.t0 && v && this.phase === 'answer') this.t0 = performance.now(); // WPM clock starts at the first letter
+      this.count();
+    });
+    noPaste(inp);
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) act(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); this.say(false); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); this.say(true); }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.repeat || App.cur !== 'play' || this.phase !== 'result' || e.target === inp || dialogOpen()) return;
+      if (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT')) return;
+      e.preventDefault(); act();
+    });
+    $('#play-speak').addEventListener('click', () => this.say(false));
+    $('#play-again').addEventListener('click', () => this.say(false));
+    $('#play-slow').addEventListener('click', () => this.say(true));
+    $('#play-def-say').addEventListener('click', () => { if (this.cur && !speakOut(this.cur.def, false, $('#play-speak'))) toast('No voice is available in this browser.'); });
+    $('#play-quit').addEventListener('click', () => { this.stop(); App.show('solo'); });
+    $('#end-again').addEventListener('click', () => this.start(this.tier));
+    $('#end-pick').addEventListener('click', () => App.show('solo'));
+    document.addEventListener('visibilitychange', () => {
+      if (App.cur !== 'play' || this.phase !== 'answer' || !this.opts.timer) return;
+      if (document.hidden) this.timer.pause(); else if (!dialogOpen()) this.timer.resume();
+    });
+  },
+  renderPick() { buildBoard($('#solo-board'), { onPick: i => this.start(i), badge: recordBadge, intro: true }); },
+  start(tier) {
+    this.stop();
+    Object.assign(this, { tier, i: 0, ok: 0, misses: 0, missed: [], lives: this.opts.lives, decks: {}, wpms: [], prevBest: bestWpm(TIERS[tier].key) });
+    const t = TIERS[tier], chip = $('#play-tier');
+    chip.textContent = t.name; chip.style.setProperty('--c', t.bg);
+    App.show('play');
+    this.next();
+  },
+  draw() {
+    const ti = this.tier === RANDOM_TIER ? rand(RANDOM_TIER) : this.tier;
+    if (!this.decks[ti] || !this.decks[ti].length) this.decks[ti] = shuffle(TIERS[ti].list.slice());
+    return Object.assign({ tier: ti }, this.decks[ti].pop());
+  },
+  hud() {
+    const c = this.opts.count;
+    $('#play-progress').textContent = c ? 'Word ' + this.i + ' of ' + c : 'Word ' + this.i;
+    $('#play-score').textContent = this.ok + ' spelled';
+    const wc = $('#play-wpm');
+    wc.hidden = !this.wpms.length;
+    if (this.wpms.length) wc.textContent = 'Avg ' + Math.round(this.wpms.reduce((a, b) => a + b, 0) / this.wpms.length) + ' WPM';
+    const L = $('#play-lives'); L.textContent = '';
+    for (let k = 0; k < this.opts.lives; k++) L.append(icon('i-heart', k < this.lives ? 'heart' : 'heart lost'));
+    L.setAttribute('aria-label', this.lives + (this.lives === 1 ? ' life' : ' lives') + ' left');
+  },
+  next() {
+    clearTimeout(this.autoT);
+    this.i++;
+    const w = this.cur = this.draw();
+    this.phase = 'answer';
+    this.t0 = 0;
+    this.hud();
+    const sub = $('#play-subtier');
+    sub.hidden = this.tier !== RANDOM_TIER;
+    if (!sub.hidden) { sub.textContent = TIERS[w.tier].name; sub.style.setProperty('--c', TIERS[w.tier].bg); }
+    $('#play-def').textContent = w.def;
+    $('#play-letters').textContent = lettersText(norm(w.word).length);
+    $('#play-result').hidden = true;
+    $('#play-submit').hidden = false;
+    const inp = $('#play-input'); inp.value = ''; inp.readOnly = false;
+    this.count();
+    inp.focus({ preventScroll: true });
+    $('#play-timer').hidden = !this.opts.timer;
+    if (this.opts.timer) this.timer.start(soloMs(norm(w.word).length)); else this.timer.stop();
+    this.say(false, true);
+  },
+  say(slow, first) {
+    if (!this.cur) return;
+    const spoke = speakOut(this.cur.say, slow, $('#play-speak'));
+    if (!spoke || (Settings.flash && first)) flashWord($('#play-flash'), this.cur.word);
+  },
+  count() {
+    const need = this.cur ? norm(this.cur.word).length : 0;
+    $('#play-count').textContent = norm($('#play-input').value).length + ' / ' + need;
+  },
+  submit(timedOut) {
+    if (this.phase !== 'answer') return;
+    const inp = $('#play-input'), text = inp.value;
+    if (!timedOut && !norm(text)) { shake(inp); return; }
+    const typingMs = this.t0 ? performance.now() - this.t0 : 0;
+    this.phase = 'result';
+    this.resultAt = performance.now();
+    this.timer.stop();
+    inp.readOnly = true;
+    const w = this.cur, ok = isCorrect(w, text), t = TIERS[this.tier];
+    let wpm = 0, wpmNote = '';
+    if (ok) {
+      this.ok++;
+      wpm = calcWpm(norm(text).length, typingMs);
+      if (wpm) { this.wpms.push(wpm); if (saveWpm(t.key, wpm)) wpmNote = 'New best WPM on ' + t.name; }
+    }
+    else { this.lives--; this.misses++; this.missed.push({ word: w.word, forms: w.forms, text: norm(text), def: w.def }); }
+    this.hud();
+    const last = this.lives <= 0 || (this.opts.count > 0 && this.i >= this.opts.count);
+    const btn = h('button', { type: 'button', class: 'btn go', text: last ? 'See results' : 'Next word' });
+    btn.addEventListener('click', () => this.advance());
+    showResult($('#play-result'), { ok, word: w.word, forms: w.forms, text, wpm, wpmNote, head: ok ? 'Correct' : (timedOut ? "Time's up" : 'Not quite'), mine: true, timeout: timedOut, button: btn });
+    $('#play-submit').hidden = true;
+    Sfx.play(ok ? 'ok' : 'bad');
+    if (wpmNote) Sfx.play('best'); else if (wpm >= 85) Sfx.play('fast');
+    if (!ok) shake(inp);
+    if (ok) this.autoT = setTimeout(() => this.advance(), (last ? 1500 : 1000) + (wpm ? 500 : 0));
+    inp.focus({ preventScroll: true });
+  },
+  advance() {
+    if (this.phase !== 'result') return;
+    clearTimeout(this.autoT);
+    if (this.lives <= 0 || (this.opts.count > 0 && this.i >= this.opts.count)) this.finish(); else this.next();
+  },
+  stop() { this.phase = 'idle'; clearTimeout(this.autoT); if (this.timer) this.timer.stop(); Speech.stop(); },
+  finish() {
+    this.stop();
+    const c = this.opts.count, t = TIERS[this.tier];
+    const done = c > 0 && this.i >= c && this.lives > 0;
+    const key = t.key, rec = Object.assign({ best: 0, cleared: false, perfect: false }, Records[key]);
+    const newBest = this.ok > rec.best;
+    rec.best = Math.max(rec.best, this.ok);
+    if (done) { rec.cleared = true; if (!this.misses && c >= 10) rec.perfect = true; }
+    Records[key] = rec; Store.set('records', Records);
+    let title, sub;
+    if (done && !this.misses) { title = 'Perfect run'; sub = 'You spelled all ' + c + ' ' + t.name + ' words right.'; }
+    else if (done) { title = t.name + ' cleared'; sub = 'You got ' + this.ok + ' of ' + c + ' right with ' + this.lives + (this.lives === 1 ? ' life' : ' lives') + ' left. Clear it with no mistakes for a perfect run.'; }
+    else if (c) { title = 'Out of lives'; sub = 'You got ' + this.ok + ' of ' + c + ' ' + t.name + ' words right. Spell every word to clear it.'; }
+    else { title = 'Run over'; sub = 'You spelled ' + this.ok + (this.ok === 1 ? ' word' : ' words') + ' on ' + t.name + '.'; }
+    $('#end-title').textContent = title;
+    $('#end-sub').textContent = sub;
+    const stats = $('#end-stats'); stats.textContent = '';
+    const stat = (n, label) => stats.append(h('div', { class: 'stat' }, h('b', { text: String(n) }), h('span', { text: label })));
+    stat(this.ok, 'spelled right');
+    stat(this.misses, this.misses === 1 ? 'mistake' : 'mistakes');
+    stat(rec.best, newBest ? 'new best' : 'best on ' + t.name);
+    if (this.wpms.length) {
+      const top = Math.max.apply(null, this.wpms);
+      stat(Math.round(this.wpms.reduce((a, b) => a + b, 0) / this.wpms.length), 'average WPM');
+      stat(top, this.prevBest && top > this.prevBest ? 'new best WPM' : 'top WPM');
+    }
+    const box = $('#end-missed'); box.textContent = '';
+    if (this.missed.length) {
+      box.append(h('h3', { text: 'Words to practice' }));
+      for (const m of this.missed) {
+        const target = closestForm(m.forms, m.text), al = align(m.text, norm(target));
+        const item = h('div', { class: 'miss-item' }, makeTiles(target, al.bOk.map(k => (k ? '' : 'miss'))));
+        item.append(h('p', { text: m.text ? 'You typed ' + m.text.toUpperCase() : 'Time ran out' }));
+        if (m.def) item.append(h('p', { text: m.def }));
+        box.append(item);
+      }
+    }
+    App.show('solo-end');
+    if (done) Sfx.play('win');
+  }
+};
+
+/* =====================================================================
+   MULTIPLAYER: connections
+   Players find each other through the free PeerJS server, then talk
+   directly. The first player in a server is its host and runs the game.
+   If the host leaves, the next player takes over.
+   ===================================================================== */
+const CHAT = ['Good luck!', 'Nice one!', 'So close!', 'GG', 'Wow!', 'Too easy', 'That was hard', 'Oops', 'Thanks!', 'Let’s go!'];
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => { s.remove(); reject(new Error('load')); };
+    document.head.append(s);
+  });
+}
+function roomId(kind, x) { return CONFIG.GAME_ID + '-v' + PROTO + '-' + kind + '-' + x; }
+function randomCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += A[rand(A.length)]; return s; }
+
+const Net = {
+  loading: null,
+  load() {
+    if (window.Peer) return Promise.resolve();
+    if (!this.loading) {
+      this.loading = (async () => {
+        for (const src of CONFIG.PEERJS_SRC) {
+          try { await loadScript(src); if (window.Peer) return; } catch (e) { /* try the next copy */ }
+        }
+        throw Object.assign(new Error('lib'), { type: 'lib' });
+      })();
+      this.loading.catch(() => { this.loading = null; });
+    }
+    return this.loading;
+  },
+  opts() { return Object.assign({ debug: 0 }, CONFIG.PEER_SERVER || {}, (TEST && TEST.peer) || {}); },
+  open(id) {
+    return new Promise((resolve, reject) => {
+      let peer;
+      try { peer = id ? new window.Peer(id, this.opts()) : new window.Peer(this.opts()); } catch (e) { reject(e); return; }
+      const done = () => { clearTimeout(to); peer.off('open', onOpen); peer.off('error', onErr); };
+      const onOpen = () => { done(); peer.on('error', () => {}); resolve(peer); };
+      const onErr = err => { done(); try { peer.destroy(); } catch (e) { /* ignore */ } reject(err || new Error('error')); };
+      const to = setTimeout(() => onErr(Object.assign(new Error('timeout'), { type: 'timeout' })), 12000);
+      peer.on('open', onOpen); peer.on('error', onErr);
+    });
+  },
+  host(id) { return this.open(id).then(peer => ({ ok: true, peer }), err => ({ ok: false, why: (err && err.type) || 'error' })); },
+  join(peer, id, hello, timeout) {
+    return new Promise(resolve => {
+      let finished = false, conn = null;
+      const finish = (r, extra) => {
+        if (finished) return; finished = true; clearTimeout(to); peer.off('error', onErr);
+        if (conn) { conn.off('open', onOpen); conn.off('data', onData); conn.off('close', onClose); }
+        if (r !== 'joined' && conn) { try { conn.close(); } catch (e) { /* ignore */ } }
+        resolve(Object.assign({ r, conn }, extra || {}));
+      };
+      const onErr = err => {
+        if (!err) return;
+        if (err.type === 'peer-unavailable' && String(err.message || '').indexOf(id) !== -1) finish('none');
+        else if (['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].indexOf(err.type) !== -1) finish('net');
+      };
+      const onOpen = () => { try { conn.send(hello); } catch (e) { finish('closed'); } };
+      const onData = msg => {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.t === 'welcome') finish('joined', { s: msg.s });
+        else if (msg.t === 'full' || msg.t === 'old' || msg.t === 'deny') finish(msg.t);
+      };
+      const onClose = () => finish('closed');
+      const to = setTimeout(() => finish('timeout'), timeout || 10000);
+      peer.on('error', onErr);
+      try { conn = peer.connect(id, { serialization: 'json', reliable: true }); } catch (e) { conn = null; }
+      if (!conn) { finish('closed'); return; }
+      conn.on('open', onOpen); conn.on('data', onData); conn.on('close', onClose); conn.on('error', () => {});
+    });
+  }
+};
+
+function turnMs(len, lap) { return Math.round(Math.min(60000, 9000 + 550 * len) * Math.max(0.55, 1 - 0.06 * (lap - 1))); }
+
+/* ---------- the host runs the real game ---------- */
+class HostGame {
+  constructor(ses, room, restore) {
+    this.ses = ses; this.room = room;
+    this.players = new Map();
+    this.seq = 0; this.turnSeq = 0; this.roundNo = 0;
+    this.phase = 'lobby'; this.phaseEnd = 0;
+    this.votes = {}; this.pick = 1; this.round = null; this.secret = null; this.typed = {};
+    this.lastChat = {}; this.lastPing = 0; this.goneNames = {};
+    if (restore && restore.s) this.restore(restore.s); else this.addPlayer(MY_PID, Profile.name);
+    this.iv = setInterval(() => this.tick(), 200);
+    this.broadcastState();
+  }
+  stop() { clearInterval(this.iv); }
+  addPlayer(pid, name) {
+    const busy = ['intro', 'turn', 'reveal', 'resume', 'over'].indexOf(this.phase) !== -1;
+    const p = { pid, name, seq: ++this.seq, st: busy ? 'wait' : 'lobby', wins: 0, ok: 0, place: 0, wt: 0, ws: 0, wn: 0, connected: true, lastSeen: Date.now(), grace: 0 };
+    this.players.set(pid, p);
+    return p;
+  }
+  restore(s) {
+    const now = Date.now(), old = s.host;
+    for (const q of s.players || []) {
+      if (!q || q.pid === old || this.players.has(q.pid)) continue;
+      const me = q.pid === MY_PID;
+      this.players.set(q.pid, { pid: q.pid, name: me ? Profile.name : (cleanName(q.name) || randomName()), seq: q.seq | 0, st: q.st || 'lobby', wins: q.wins | 0, ok: q.ok | 0, place: q.place | 0, wt: q.wt | 0, ws: q.ws | 0, wn: q.wn | 0, connected: me, lastSeen: now, grace: me ? 0 : now + TIME.rejoin });
+      this.seq = Math.max(this.seq, q.seq | 0);
+    }
+    if (!this.players.has(MY_PID)) this.addPlayer(MY_PID, Profile.name);
+    for (const k in s.votes || {}) if (this.players.has(k)) this.votes[k] = s.votes[k];
+    if (s.pick != null) this.pick = s.pick;
+    const r = s.round;
+    if (r) { this.roundNo = r.n | 0; this.turnSeq = Math.max(r.turn ? r.turn.id : 0, r.last ? r.last.id : 0); }
+    if (r && ['intro', 'turn', 'reveal', 'resume'].indexOf(s.phase) !== -1) {
+      const order = (r.order || []).filter(pid => this.players.has(pid));
+      let idx = -1;
+      if (s.phase === 'turn' && r.turn && this.players.has(r.turn.pid)) idx = order.indexOf(r.turn.pid) - 1;
+      else if (s.phase !== 'intro') {
+        for (let k = r.idx; k >= 0; k--) { const at = order.indexOf(r.order[k]); if (at !== -1) { idx = at; break; } }
+      }
+      this.round = { n: r.n, base: r.base, tier: r.tier, lap: r.lap || 1, idx, order, turn: null, last: null, winner: null, esc: r.esc | 0, used: new Set() };
+      this.phase = 'resume'; this.phaseEnd = now + TIME.resume;
+    } else if (s.phase === 'countdown') {
+      this.phase = 'countdown'; this.phaseEnd = now + Math.max(5000, s.ms || 0);
+    } else if (s.phase === 'over' && r) {
+      this.round = { n: r.n, base: r.base, tier: r.tier, lap: r.lap, idx: r.idx, order: r.order || [], turn: null, last: null, winner: this.players.has(r.winner) ? r.winner : null, esc: r.esc | 0, used: new Set() };
+      this.phase = 'over'; this.phaseEnd = now + 4000;
+    } else {
+      for (const p of this.players.values()) p.st = 'lobby';
+      this.phase = 'lobby'; this.phaseEnd = 0;
+    }
+  }
+  snapshot() {
+    const now = Date.now(), r = this.round;
+    return {
+      room: { type: this.room.type, slot: this.room.slot || 0, code: this.room.code || '', max: CONFIG.MAX_PLAYERS },
+      host: MY_PID,
+      phase: this.phase,
+      ms: this.phaseEnd ? Math.max(0, this.phaseEnd - now) : 0,
+      players: Array.from(this.players.values()).sort((a, b) => a.seq - b.seq).map(p => ({ pid: p.pid, name: p.name, seq: p.seq, st: p.st, wins: p.wins, ok: p.ok, place: p.place, wt: p.wt, ws: p.ws, wn: p.wn, on: p.connected })),
+      votes: Object.assign({}, this.votes),
+      pick: this.pick,
+      round: r ? { n: r.n, base: r.base, tier: r.tier, lap: r.lap, idx: r.idx, order: r.order.slice(), turn: r.turn, last: r.last, winner: r.winner, esc: r.esc } : null
+    };
+  }
+  broadcastState() { this.ses.broadcast({ t: 'state', s: this.snapshot() }); }
+  join(msg, conn) {
+    if (!msg || msg.proto !== PROTO) return { ok: false, reason: 'old' };
+    const pid = String(msg.pid || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
+    if (!pid || pid === MY_PID) return { ok: false, reason: 'deny' };
+    const name = cleanName(msg.name) || randomName();
+    let p = this.players.get(pid);
+    if (p) { p.connected = true; p.lastSeen = Date.now(); p.grace = 0; p.name = name; }
+    else {
+      if (this.players.size >= CONFIG.MAX_PLAYERS) return { ok: false, reason: 'full' };
+      p = this.addPlayer(pid, name);
+    }
+    this.ses.attach(pid, conn);
+    this.ses.sendTo(pid, { t: 'welcome', you: pid, s: this.snapshot() });
+    this.broadcastState();
+    return { ok: true, pid };
+  }
+  lost(pid) {
+    const p = this.players.get(pid); if (!p || pid === MY_PID) return;
+    p.connected = false; p.grace = Date.now() + TIME.dropped;
+    this.ses.detach(pid);
+    this.broadcastState();
+  }
+  drop(pid) {
+    if (!this.players.has(pid) || pid === MY_PID) return;
+    this.goneNames[pid] = this.players.get(pid).name;
+    this.players.delete(pid); delete this.votes[pid]; delete this.typed[pid];
+    this.ses.detach(pid);
+    const r = this.round;
+    if (r && this.phase === 'turn' && r.turn && r.turn.pid === pid) { this.resolve('', 'left'); return; }
+    if (r && ['intro', 'turn', 'resume'].indexOf(this.phase) !== -1 && this.aliveIds().length <= 1) { this.endRound(); return; }
+    this.broadcastState();
+  }
+  lobbyCount() { const now = Date.now(); let n = 0; for (const p of this.players.values()) if ((p.connected || p.grace > now) && p.st === 'lobby') n++; return n; }
+  aliveIds() { return this.round ? this.round.order.filter(pid => { const p = this.players.get(pid); return p && p.st === 'in'; }) : []; }
+  successor() {
+    let best = null;
+    for (const p of this.players.values()) if (p.pid !== MY_PID && p.connected && (!best || p.seq < best.seq)) best = p;
+    return best ? best.pid : null;
+  }
+  tick() {
+    const now = Date.now();
+    for (const p of Array.from(this.players.values())) {
+      if (p.pid === MY_PID) continue;
+      if (p.connected && now - p.lastSeen > TIME.clientSilence) { p.connected = false; p.grace = now + 3000; this.ses.detach(p.pid, true); this.broadcastState(); }
+      if (!p.connected && p.grace && now > p.grace) this.drop(p.pid);
+    }
+    if (now - this.lastPing > TIME.ping) { this.lastPing = now; this.ses.broadcastRemote({ t: 'ping' }); }
+    switch (this.phase) {
+      case 'lobby':
+        if (this.room.type === 'public' && this.lobbyCount() >= 2) { this.phase = 'countdown'; this.phaseEnd = now + CONFIG.INTERMISSION_SECONDS * 1000; this.broadcastState(); }
+        break;
+      case 'countdown':
+        if (this.lobbyCount() < 2) { this.phase = 'lobby'; this.phaseEnd = 0; this.broadcastState(); }
+        else if (now >= this.phaseEnd) this.startRound();
+        break;
+      case 'intro': case 'reveal': case 'resume':
+        if (now >= this.phaseEnd) this.nextTurn();
+        break;
+      case 'turn':
+        if (now >= this.phaseEnd + TIME.grace) this.resolve(this.typed[this.round.turn.pid] || '', 'time');
+        break;
+      case 'over':
+        if (now >= this.phaseEnd) this.toLobby();
+        break;
+    }
+  }
+  tally() {
+    const counts = new Array(TIERS.length).fill(0);
+    for (const k in this.votes) { const p = this.players.get(k); if (p && p.connected) counts[this.votes[k]]++; }
+    const max = Math.max.apply(null, counts);
+    if (!max) return rand(6);
+    return pickOne(counts.map((c, i) => (c === max ? i : -1)).filter(i => i >= 0));
+  }
+  startRound() {
+    const parts = Array.from(this.players.values()).filter(p => p.connected && p.st === 'lobby');
+    if (parts.length < 2) { this.phase = 'lobby'; this.phaseEnd = 0; this.broadcastState(); return; }
+    const base = this.room.type === 'private' ? this.pick : this.tally();
+    const order = shuffle(parts.map(p => p.pid));
+    for (const p of this.players.values()) { p.ok = 0; p.place = 0; p.wt = 0; p.ws = 0; p.wn = 0; p.st = order.indexOf(p.pid) !== -1 ? 'in' : 'wait'; }
+    this.round = { n: ++this.roundNo, base, tier: base, lap: 1, idx: -1, order, turn: null, last: null, winner: null, esc: 0, used: new Set() };
+    this.votes = {};
+    this.phase = 'intro'; this.phaseEnd = Date.now() + TIME.intro;
+    this.broadcastState();
+  }
+  draw(tier) {
+    const list = TIERS[tier].list, used = this.round.used;
+    let options = list.filter(w => !used.has(w.word));
+    if (!options.length) { list.forEach(w => used.delete(w.word)); options = list; }
+    const w = pickOne(options); used.add(w.word);
+    return w;
+  }
+  nextTurn() {
+    const r = this.round;
+    if (!r) { this.toLobby(); return; }
+    const alive = this.aliveIds();
+    if (alive.length <= 1) { this.endRound(); return; }
+    if (!alive.some(pid => this.players.get(pid).connected)) { this.phase = 'resume'; this.phaseEnd = Date.now() + 1000; this.broadcastState(); return; }
+    let i = r.idx, pid = null;
+    for (let guard = 0; guard < r.order.length * 2 + 2; guard++) {
+      i++; if (i >= r.order.length) { i = 0; r.lap++; }
+      const p = this.players.get(r.order[i]);
+      if (p && p.st === 'in' && p.connected) { pid = p.pid; break; }
+    }
+    if (!pid) { this.phase = 'resume'; this.phaseEnd = Date.now() + 1000; this.broadcastState(); return; }
+    r.idx = i;
+    r.esc = r.lap <= 4 ? 0 : Math.floor((r.lap - 3) / 2);
+    let tier;
+    if (r.base === RANDOM_TIER) { const lo = Math.min(RANDOM_TIER - 1, r.esc); tier = lo + rand(RANDOM_TIER - lo); }
+    else tier = Math.min(RANDOM_TIER - 1, r.base + r.esc);
+    r.tier = tier;
+    const w = this.draw(tier);
+    this.secret = w;
+    const id = ++this.turnSeq, len = norm(w.word).length, ms = turnMs(len, r.lap);
+    r.turn = { id, pid, w: enc(w.word, id), s: enc(w.say, id), d: w.def, n: len, tier, ms };
+    this.typed[pid] = '';
+    this.phase = 'turn'; this.phaseEnd = Date.now() + ms;
+    this.broadcastState();
+  }
+  resolve(text, why, ms) {
+    const r = this.round, t = r && r.turn;
+    if (!t || this.phase !== 'turn') return;
+    const p = this.players.get(t.pid);
+    const ok = !!p && isCorrect(this.secret, text);
+    const wpm = ok ? calcWpm(norm(text).length, ms) : 0;
+    if (p) {
+      if (ok) { p.ok++; if (wpm) { p.wt = Math.max(p.wt, wpm); p.ws += wpm; p.wn++; } }
+      else { p.st = 'out'; p.place = this.aliveIds().length + 1; }
+    }
+    r.last = { id: t.id, pid: t.pid, name: p ? p.name : (this.goneNames[t.pid] || ''), text: cleanTyped(text), word: this.secret.word, forms: this.secret.forms, d: this.secret.def, ok, wpm, why: p ? why : 'left' };
+    this.phase = 'reveal'; this.phaseEnd = Date.now() + (ok ? TIME.revealOk : TIME.revealBad);
+    this.broadcastState();
+  }
+  endRound() {
+    const r = this.round, alive = this.aliveIds();
+    r.winner = alive.length === 1 ? alive[0] : null;
+    if (r.winner) { const w = this.players.get(r.winner); w.wins++; w.place = 1; }
+    r.turn = null;
+    this.phase = 'over'; this.phaseEnd = Date.now() + TIME.over;
+    this.broadcastState();
+  }
+  toLobby() {
+    for (const p of this.players.values()) { p.st = 'lobby'; p.place = 0; }
+    this.round = null; this.secret = null; this.votes = {};
+    this.phase = 'lobby'; this.phaseEnd = 0;
+    this.broadcastState();
+  }
+  onMessage(pid, msg) {
+    const p = this.players.get(pid);
+    if (!p || !msg || typeof msg !== 'object') return;
+    p.lastSeen = Date.now();
+    const r = this.round;
+    switch (msg.t) {
+      case 'vote':
+        if (this.room.type === 'public' && (this.phase === 'lobby' || this.phase === 'countdown') && p.st === 'lobby' && Number.isInteger(msg.tier) && msg.tier >= 0 && msg.tier < TIERS.length) { this.votes[pid] = msg.tier; this.broadcastState(); }
+        break;
+      case 'pick':
+        if (pid === MY_PID && this.room.type === 'private' && this.phase === 'lobby' && Number.isInteger(msg.tier) && msg.tier >= 0 && msg.tier < TIERS.length) { this.pick = msg.tier; this.broadcastState(); }
+        break;
+      case 'start':
+        if (pid === MY_PID && this.room.type === 'private' && this.phase === 'lobby' && this.lobbyCount() >= 2) this.startRound();
+        break;
+      case 'typing':
+        if (this.phase === 'turn' && r && r.turn && r.turn.pid === pid && msg.turn === r.turn.id) {
+          const text = cleanTyped(msg.text); this.typed[pid] = text;
+          this.ses.broadcast({ t: 'typing', pid, turn: msg.turn, text }, pid);
+        }
+        break;
+      case 'answer':
+        if (this.phase === 'turn' && r && r.turn && r.turn.pid === pid && msg.turn === r.turn.id) this.resolve(cleanTyped(msg.text), 'answer', (Number(msg.ms) > 0 && Number(msg.ms) < 600000) ? Number(msg.ms) : 0);
+        break;
+      case 'leave':
+        if (pid !== MY_PID) this.drop(pid);
+        break;
+      case 'chat': {
+        const i = msg.i | 0, now = Date.now();
+        if (i >= 0 && i < CHAT.length && now - (this.lastChat[pid] || 0) > 1200) { this.lastChat[pid] = now; this.ses.broadcast({ t: 'chat', pid, i }); }
+        break;
+      }
+    }
+  }
+}
+
+class HostSession {
+  constructor(peer, room, restore) {
+    this.peer = peer; this.room = room; this.isHost = true; this.closed = false;
+    this.conns = new Map();
+    peer.on('connection', conn => this.accept(conn));
+    peer.on('disconnected', () => {
+      if (this.closed) return;
+      setTimeout(() => { try { if (!this.closed && peer.disconnected && !peer.destroyed) peer.reconnect(); } catch (e) { /* ignore */ } }, 1500);
+    });
+    peer.on('error', err => { if (!this.closed && err && err.type === 'unavailable-id') MP.fatal('gone'); });
+    this.game = new HostGame(this, room, restore);
+  }
+  accept(conn) {
+    let pid = null;
+    const guard = setTimeout(() => { if (!pid) { try { conn.close(); } catch (e) { /* ignore */ } } }, 12000);
+    conn.on('data', msg => {
+      if (this.closed || !msg || typeof msg !== 'object') return;
+      if (!pid) {
+        if (msg.t !== 'hello') return;
+        clearTimeout(guard);
+        const res = this.game.join(msg, conn);
+        if (res.ok) pid = res.pid;
+        else { try { conn.send({ t: res.reason }); } catch (e) { /* ignore */ } setTimeout(() => { try { conn.close(); } catch (e) { /* ignore */ } }, 500); }
+        return;
+      }
+      if (this.conns.get(pid) === conn) this.game.onMessage(pid, msg);
+    });
+    conn.on('close', () => { clearTimeout(guard); if (!this.closed && pid && this.conns.get(pid) === conn) this.game.lost(pid); });
+    conn.on('error', () => {});
+  }
+  attach(pid, conn) {
+    const old = this.conns.get(pid);
+    if (old && old !== conn) { try { old.close(); } catch (e) { /* ignore */ } }
+    this.conns.set(pid, conn);
+  }
+  detach(pid, close) {
+    const c = this.conns.get(pid); this.conns.delete(pid);
+    if (c && close) { try { c.close(); } catch (e) { /* ignore */ } }
+  }
+  deliverLocal(msg) { if (this.closed) return; const copy = JSON.parse(JSON.stringify(msg)); queueMicrotask(() => MP.onMsg(copy)); }
+  sendTo(pid, msg) {
+    if (this.closed) return;
+    if (pid === MY_PID) { this.deliverLocal(msg); return; }
+    const c = this.conns.get(pid);
+    if (c && c.open) { try { c.send(msg); } catch (e) { /* ignore */ } }
+  }
+  broadcastRemote(msg, except) { if (this.closed) return; for (const [pid, c] of this.conns) if (pid !== except && c.open) { try { c.send(msg); } catch (e) { /* ignore */ } } }
+  broadcast(msg, except) { this.broadcastRemote(msg, except); if (except !== MY_PID) this.deliverLocal(msg); }
+  send(msg) { if (!this.closed) this.game.onMessage(MY_PID, msg); }
+  close(graceful) {
+    if (this.closed) return;
+    this.game.stop();
+    if (graceful) this.broadcastRemote({ t: 'bye', next: this.game.successor() });
+    this.closed = true;
+    setTimeout(() => { try { this.peer.destroy(); } catch (e) { /* ignore */ } }, graceful ? 300 : 0);
+  }
+}
+
+class ClientSession {
+  constructor(peer, conn, room) {
+    this.peer = peer; this.conn = conn; this.room = room; this.isHost = false; this.closed = false; this.last = Date.now();
+    conn.on('data', msg => {
+      if (this.closed || !msg || typeof msg !== 'object') return;
+      this.last = Date.now();
+      if (msg.t === 'ping') { this.send({ t: 'pong' }); return; }
+      if (msg.t === 'bye') { this.lost(msg.next || null); return; }
+      MP.onMsg(msg);
+    });
+    conn.on('close', () => this.lost(null));
+    conn.on('error', () => {});
+    this.watch = setInterval(() => { if (Date.now() - this.last > TIME.hostSilence) this.lost(null); }, 1000);
+  }
+  send(msg) { if (!this.closed && this.conn && this.conn.open) { try { this.conn.send(msg); } catch (e) { /* ignore */ } } }
+  lost(next) { if (this.closed) return; this.close(); MP.hostLost(next); }
+  close(leaving) {
+    if (this.closed) return;
+    if (leaving) this.send({ t: 'leave' });
+    this.closed = true;
+    clearInterval(this.watch);
+    const conn = this.conn, peer = this.peer;
+    const shut = () => { try { conn.close(); } catch (e) { /* ignore */ } try { peer.destroy(); } catch (e) { /* ignore */ } };
+    if (leaving) setTimeout(shut, 150); else shut();
+  }
+}
+
+function netError(e) {
+  const k = (e && (e.type || e.message)) || '';
+  switch (k) {
+    case 'lib': return "Multiplayer couldn't load. Check your internet connection, or turn off ad blocking for this site.";
+    case 'browser-incompatible': return "This browser can't play online. Try Chrome, Edge, Firefox, or Safari.";
+    case 'busy': return 'Every public server is full right now. Try again in a minute.';
+    case 'nocode': return 'No room has that code. Check the letters and try again.';
+    case 'full': return 'That room is full.';
+    case 'code': return 'Room codes are 4 letters.';
+    case 'gone': return 'Lost the connection to the server.';
+    case 'network': case 'server-error': case 'socket-error': case 'socket-closed': case 'net': case 'timeout': case 'disconnected':
+      return "Couldn't reach the matchmaking server. Check your connection and try again.";
+    default: return 'Something went wrong while connecting. Try again.';
+  }
+}
+
+/* =====================================================================
+   MULTIPLAYER: what each player sees
+   ===================================================================== */
+const MP = {
+  ses: null, s: null, room: null, busy: false, migrating: false,
+  seenTurn: 0, seenLast: 0, cur: null, liveText: '', endAt: 0,
+  lastTypeSend: 0, typeT: 0, lastChat: 0, bubbles: {}, bubbleAt: 0, bannerT: 0,
+  init() {
+    $('#mp-quick').addEventListener('click', () => this.connect('quick'));
+    $('#mp-create').addEventListener('click', () => this.connect('create'));
+    $('#mp-join').addEventListener('click', () => this.connect('join', $('#mp-code').value));
+    $('#mp-code').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.keyCode === 13) && !e.repeat) { e.preventDefault(); this.connect('join', $('#mp-code').value); } });
+    $('#mp-code').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
+    $('#room-leave').addEventListener('click', () => this.leave());
+    $('#room-copy').addEventListener('click', () => this.copyCode());
+    $('#lobby-start').addEventListener('click', () => { if (this.ses) this.ses.send({ t: 'start' }); });
+    makeSpeaker($('#turn-speak'));
+    const inp = $('#turn-input');
+    $('#turn-submit').addEventListener('click', () => this.answer(false));
+    inp.addEventListener('input', () => { const v = cleanTyped(inp.value); if (v !== inp.value) inp.value = v; this.typed(); });
+    noPaste(inp);
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); if (!e.repeat) this.answer(false); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); this.say(false); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); this.say(true); }
+    });
+    $('#turn-speak').addEventListener('click', () => this.say(false));
+    $('#turn-again').addEventListener('click', () => this.say(false));
+    $('#turn-slow').addEventListener('click', () => this.say(true));
+    $('#turn-def-say').addEventListener('click', () => { if (this.cur) speakOut(this.cur.def, false, $('#turn-speak')); });
+    this.timer = new Countdown($('#turn-timer'), {
+      onExpire: () => { if (this.cur && this.cur.mine && !this.cur.sent) this.answer(true); },
+      onTick: s => { if (this.cur && this.cur.mine && !this.cur.sent && s > 0 && s <= 5) Sfx.play('tick'); }
+    });
+    const cb = $('#chat-buttons');
+    CHAT.forEach((text, i) => cb.append(h('button', { type: 'button', class: 'qc', text, onclick: () => this.chat(i) })));
+    setInterval(() => this.clock(), 250);
+    window.addEventListener('pagehide', () => { if (this.ses) this.ses.close(true); });
+  },
+  hello() { return { t: 'hello', proto: PROTO, pid: MY_PID, name: Profile.name }; },
+  status(text, err) { const el = $('#mp-status'); el.textContent = text || ''; el.classList.toggle('err', !!err); },
+  setBusy(on) { ['#mp-quick', '#mp-create', '#mp-join'].forEach(s => { $(s).disabled = on; }); },
+  async connect(kind, code) {
+    if (this.busy || this.ses || this.migrating) return;
+    if (!Home.commit()) { App.show('home'); return; }
+    this.busy = true; this.setBusy(true);
+    try {
+      this.status(kind === 'quick' ? 'Finding a server…' : kind === 'create' ? 'Creating a room…' : 'Joining the room…');
+      await Net.load();
+      if (kind === 'quick') await this.findPublic();
+      else if (kind === 'create') await this.createPrivate();
+      else await this.joinPrivate(code);
+    } catch (e) {
+      this.status(netError(e), true);
+    } finally { this.busy = false; this.setBusy(false); }
+  },
+  async findPublic() {
+    const peer = await Net.open();
+    try {
+      for (let n = 1; n <= CONFIG.PUBLIC_SERVERS; n++) {
+        const id = roomId('pub', n), room = { type: 'public', slot: n, id };
+        if (n > 1) this.status('Server ' + (n - 1) + ' is full. Checking server ' + n + '…');
+        let res = await Net.join(peer, id, this.hello());
+        if (res.r === 'joined') { this.enterClient(peer, res, room); return; }
+        if (res.r === 'net') throw Object.assign(new Error('net'), { type: 'net' });
+        if (res.r === 'none') {
+          const made = await Net.host(id);
+          if (made.ok) { try { peer.destroy(); } catch (e) { /* ignore */ } this.enterHost(made.peer, room); return; }
+          res = await Net.join(peer, id, this.hello());
+          if (res.r === 'joined') { this.enterClient(peer, res, room); return; }
+        }
+      }
+      throw Object.assign(new Error('busy'), { type: 'busy' });
+    } catch (e) { try { peer.destroy(); } catch (x) { /* ignore */ } throw e; }
+  },
+  async createPrivate() {
+    for (let k = 0; k < 6; k++) {
+      const code = randomCode(), id = roomId('room', code);
+      const made = await Net.host(id);
+      if (made.ok) { this.enterHost(made.peer, { type: 'private', code, id }); return; }
+      if (made.why !== 'unavailable-id') throw Object.assign(new Error(made.why), { type: made.why });
+    }
+    throw Object.assign(new Error('busy'), { type: 'busy' });
+  },
+  async joinPrivate(code) {
+    code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '');
+    if (code.length !== 4) throw Object.assign(new Error('code'), { type: 'code' });
+    const peer = await Net.open(), id = roomId('room', code);
+    const res = await Net.join(peer, id, this.hello());
+    if (res.r === 'joined') { this.enterClient(peer, res, { type: 'private', code, id }); return; }
+    try { peer.destroy(); } catch (e) { /* ignore */ }
+    throw Object.assign(new Error(res.r), { type: res.r === 'none' ? 'nocode' : res.r === 'closed' ? 'timeout' : res.r });
+  },
+  prep(keep) {
+    if (!keep) {
+      this.s = null; this.seenTurn = 0; this.seenLast = 0; this.cur = null; this.bubbles = {};
+      $('#chat-feed').textContent = '';
+    }
+    $('#vote-board')._opts = null;
+    this.banner('');
+  },
+  enterClient(peer, res, room) {
+    const keep = this.migrating || !!(this.room && this.room.id === room.id && this.s);
+    this.room = room; this.prep(keep);
+    this.ses = new ClientSession(peer, res.conn, room);
+    this.status('');
+    App.show('room');
+    this.apply(res.s);
+  },
+  enterHost(peer, room, restore) {
+    this.room = room; this.prep(!!restore);
+    this.status('');
+    App.show('room');
+    this.ses = new HostSession(peer, room, restore);
+  },
+  leave() {
+    this.migrating = false;
+    if (this.ses) { this.ses.close(true); this.ses = null; }
+    this.timer.stop(); Speech.stop();
+    $('#turn-speak').classList.remove('talking');
+    this.room = null; this.prep(false);
+    App.show('mp'); this.status('');
+  },
+  fatal(kind) {
+    this.migrating = false;
+    if (this.ses) { this.ses.close(false); this.ses = null; }
+    this.timer.stop(); this.room = null; this.prep(false);
+    App.show('mp'); this.status(netError({ type: kind }), true);
+  },
+  async hostLost(next) {
+    if (this.migrating || !this.room) return;
+    this.migrating = true; this.ses = null;
+    this.timer.stop();
+    const s = this.s, room = this.room;
+    this.banner('The host left. Reconnecting…');
+    const others = (s ? s.players : []).filter(p => p.pid !== s.host).sort((a, b) => a.seq - b.seq).map(p => p.pid);
+    let rank = others.indexOf(MY_PID);
+    if (next) rank = next === MY_PID ? 0 : rank + 1;
+    if (rank < 0) rank = others.length;
+    let peer = null;
+    const until = Date.now() + 75000;
+    try {
+      await Net.load();
+      if (rank === 0 && s) {
+        // First in line: take over the server as soon as the old host lets go of it.
+        for (let k = 0; k < 3; k++) {
+          if (k) await sleep(700);
+          const made = await Net.host(room.id);
+          if (!this.migrating) { if (made.ok) made.peer.destroy(); return; }
+          if (made.ok) { this.enterHost(made.peer, room, { s }); this.migrating = false; this.banner(''); return; }
+          if (made.why !== 'unavailable-id') break;
+        }
+      } else await sleep(400 + rank * 1600);
+      if (!this.migrating) return;
+      peer = await Net.open();
+      while (this.migrating && Date.now() < until) {
+        const res = await Net.join(peer, room.id, this.hello(), 7000);
+        if (!this.migrating) break;
+        if (res.r === 'joined') { const p = peer; peer = null; this.enterClient(p, res, room); this.migrating = false; this.banner(''); return; }
+        if (res.r === 'full' || res.r === 'old') break;
+        if (res.r === 'none' && s) {
+          const made = await Net.host(room.id);
+          if (!this.migrating) { if (made.ok) made.peer.destroy(); break; }
+          if (made.ok) { try { peer.destroy(); } catch (e) { /* ignore */ } peer = null; this.enterHost(made.peer, room, { s }); this.migrating = false; this.banner(''); return; }
+        }
+        await sleep(1200 + rand(1200));
+      }
+    } catch (e) { /* fall through */ }
+    if (peer) { try { peer.destroy(); } catch (e) { /* ignore */ } }
+    if (!this.migrating) return;
+    this.migrating = false; this.room = null; this.prep(false);
+    App.show('mp');
+    if (room.type === 'public') { this.status('Lost that server. Finding another one…'); this.connect('quick'); }
+    else this.status(netError({ type: 'gone' }), true);
+  },
+  onMsg(msg) {
+    try {
+      switch (msg.t) {
+        case 'welcome': this.apply(msg.s); break;
+        case 'state': this.apply(msg.s); break;
+        case 'typing':
+          if (this.cur && msg.turn === this.cur.id && !this.cur.mine) { this.liveText = String(msg.text || ''); this.renderLive(); }
+          break;
+        case 'chat': this.addChat(msg.pid, msg.i); break;
+      }
+    } catch (e) { if (TEST) console.error(e); }
+  },
+  apply(s) {
+    if (!s || !s.room || !Array.isArray(s.players)) return;
+    const prev = this.s; this.s = s;
+    this.endAt = performance.now() + (s.ms || 0) - 120;
+    const r = s.round;
+    if (s.phase === 'turn' && r && r.turn && r.turn.id !== this.seenTurn) this.beginTurn(r.turn);
+    if (s.phase === 'reveal' && r && r.last && r.last.id !== this.seenLast) this.reveal(r.last);
+    if (s.phase === 'over' && (!prev || prev.phase !== 'over') && r) { if (r.winner === MY_PID) Sfx.play('win'); }
+    if (prev && prev.room && s.players.length > prev.players.length) Sfx.play('join');
+    if (r && prev && prev.round && r.n === prev.round.n && (r.esc | 0) > (prev.round.esc | 0)) this.banner('The words just got harder.', 3500);
+    if (s.phase !== 'turn') this.timer.stop();
+    if (s.phase !== 'turn' && s.phase !== 'reveal') this.cur = null;
+    this.render();
+  },
+  beginTurn(t) {
+    this.seenTurn = t.id;
+    const mine = t.pid === MY_PID;
+    this.cur = { id: t.id, pid: t.pid, mine, word: dec(t.w, t.id), say: dec(t.s, t.id), def: t.d, n: t.n, tier: t.tier, sent: false, typed: '', t0: 0 };
+    this.liveText = '';
+    $('#turn-result').hidden = true;
+    const inp = $('#turn-input'); inp.value = ''; inp.readOnly = false;
+    this.timer.start(t.ms, Math.max(0, (this.s.ms || t.ms) - 120));
+    if (mine) { Sfx.play('turn'); setTimeout(() => { if (this.cur && this.cur.id === t.id) inp.focus(); }, 40); }
+    if (mine || Settings.others) setTimeout(() => { if (this.cur && this.cur.id === t.id) this.say(false, true); }, mine ? 380 : 150);
+  },
+  say(slow, auto) {
+    if (!this.cur) return;
+    if (!speakOut(this.cur.say, slow, $('#turn-speak')) && !auto) toast('No voice is available in this browser.');
+  },
+  typed() {
+    const c = this.cur; if (!c || !c.mine || c.sent) return;
+    c.typed = cleanTyped($('#turn-input').value);
+    if (!c.t0 && c.typed) c.t0 = performance.now(); // WPM clock starts at the first letter
+    $('#turn-count').textContent = norm(c.typed).length + ' / ' + c.n;
+    if (performance.now() - this.lastTypeSend > 90) this.flushTyping();
+    else { clearTimeout(this.typeT); this.typeT = setTimeout(() => this.flushTyping(), 100); }
+  },
+  flushTyping() {
+    const c = this.cur; if (!c || !c.mine || !this.ses) return;
+    clearTimeout(this.typeT); this.lastTypeSend = performance.now();
+    this.ses.send({ t: 'typing', turn: c.id, text: c.typed });
+  },
+  answer(timedOut) {
+    const c = this.cur, s = this.s;
+    if (!c || !c.mine || c.sent || !s || s.phase !== 'turn' || !this.ses) return;
+    const inp = $('#turn-input'), text = cleanTyped(inp.value);
+    if (!timedOut && !norm(text)) { shake(inp); return; }
+    c.sent = true; c.typed = text;
+    inp.readOnly = true;
+    this.flushTyping();
+    this.ses.send({ t: 'answer', turn: c.id, text, ms: c.t0 ? Math.round(performance.now() - c.t0) : 0 });
+    this.timer.stop();
+  },
+  reveal(L) {
+    this.seenLast = L.id;
+    this.timer.stop();
+    const mine = L.pid === MY_PID, name = this.nameOf(L.pid, L.name);
+    let head, sub = '';
+    if (L.ok) head = mine ? 'Correct' : name + ' got it';
+    else {
+      head = mine ? "You're out" : name + ' is out';
+      sub = L.why === 'time' ? 'Time ran out.' : L.why === 'left' ? 'They left the game.' : '';
+      if (mine) sub = (sub ? sub + ' ' : '') + 'Stick around to watch the rest of the round.';
+    }
+    const wpm = L.ok ? (L.wpm | 0) : 0;
+    const best = mine && wpm ? saveWpm('multiplayer', wpm) : false;
+    showResult($('#turn-result'), { ok: L.ok, word: L.word, forms: L.forms, text: L.text, wpm, wpmNote: best ? 'Your new best WPM' : '', def: L.ok ? '' : L.d, head, sub, mine, timeout: L.why === 'time' });
+    Sfx.play(L.ok ? 'ok' : 'bad');
+    if (mine && best) Sfx.play('best'); else if (mine && wpm >= 85) Sfx.play('fast');
+    $('#turn-input').readOnly = true;
+  },
+  vote(i) {
+    const s = this.s; if (!s || !this.ses) return;
+    Sfx.play('click');
+    this.ses.send(s.room.type === 'private' ? { t: 'pick', tier: i } : { t: 'vote', tier: i });
+  },
+  chat(i) {
+    const now = Date.now();
+    if (!this.ses || now - this.lastChat < 1300) return;
+    this.lastChat = now; this.ses.send({ t: 'chat', i });
+  },
+  addChat(pid, i) {
+    const text = CHAT[i | 0]; if (!text || !this.s) return;
+    const feed = $('#chat-feed');
+    feed.prepend(h('li', null, h('b', { text: this.nameOf(pid) + ': ' }), text));
+    while (feed.children.length > 6) feed.lastChild.remove();
+    this.bubbles[pid] = { text, until: Date.now() + 3500 };
+    this.bubbleAt = Date.now() + 3600;
+    this.renderPlayers();
+  },
+  copyCode() {
+    const code = this.s && this.s.room.code; if (!code) return;
+    const fallback = () => toast('Room code: ' + code);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(() => toast('Copied ' + code), fallback);
+    else fallback();
+  },
+  banner(text, ms) {
+    const b = $('#room-banner'); clearTimeout(this.bannerT);
+    b.textContent = text || ''; b.hidden = !text;
+    if (text && ms) this.bannerT = setTimeout(() => { b.hidden = true; }, ms);
+  },
+  nameOf(pid, fallback) {
+    const p = this.s && this.s.players.find(x => x.pid === pid);
+    return p ? p.name : (fallback || 'A player');
+  },
+  clock() {
+    const s = this.s; if (!s || App.cur !== 'room') return;
+    const left = Math.max(0, Math.ceil((this.endAt - performance.now()) / 1000));
+    if (s.phase === 'countdown') $('#lobby-count').textContent = left;
+    else if (s.phase === 'over') $('#over-sub').textContent = 'Back to the lobby in ' + left;
+    else if (s.phase === 'intro') $('#msg-count').textContent = left > 0 ? 'First word in ' + left : '';
+    if (this.bubbleAt && Date.now() > this.bubbleAt) { this.bubbleAt = 0; this.renderPlayers(); }
+  },
+  render() {
+    const s = this.s; if (!s) return;
+    const r = s.room;
+    $('#room-name').textContent = r.type === 'private' ? 'Private room ' + r.code : 'Public server ' + r.slot;
+    $('#room-count').textContent = s.players.length + ' of ' + r.max + ' players';
+    $('#room-copy').hidden = r.type !== 'private';
+    const view = (s.phase === 'lobby' || s.phase === 'countdown') ? 'lobby' : (s.phase === 'turn' || s.phase === 'reveal') ? 'turn' : s.phase === 'over' ? 'over' : 'msg';
+    for (const v of ['lobby', 'msg', 'turn', 'over']) $('#v-' + v).hidden = v !== view;
+    if (view === 'lobby') this.renderLobby();
+    else if (view === 'turn') this.renderTurn();
+    else if (view === 'over') this.renderOver();
+    else this.renderMsg();
+    this.renderPlayers();
+    this.clock();
+  },
+  renderLobby() {
+    const s = this.s, priv = s.room.type === 'private', isHost = s.host === MY_PID;
+    const here = s.players.filter(p => p.on !== false).length, cd = s.phase === 'countdown';
+    $('#lobby-msg').textContent = cd ? 'Next round starts in' : priv ? (isHost ? 'Pick a difficulty, then start' : 'Waiting for the host to start') : 'Waiting for players';
+    $('#lobby-count').hidden = !cd;
+    let sub;
+    if (cd) sub = 'Tap a difficulty to vote. The most votes wins.';
+    else if (priv) sub = here < 2 ? 'Send the code ' + s.room.code + ' to a friend so they can join.' : here + ' players are here.';
+    else sub = here < 2 ? 'The round starts as soon as one more player joins. You can vote while you wait.' : 'Starting in a moment…';
+    $('#lobby-sub').textContent = sub;
+    $('#lobby-hint').textContent = priv ? (isHost ? 'Choose the difficulty' : "The host's pick") : 'Vote for the difficulty';
+    const start = $('#lobby-start');
+    start.hidden = !(priv && isHost); start.disabled = here < 2;
+    start.textContent = here < 2 ? 'Waiting for players' : 'Start round';
+    const board = $('#vote-board');
+    if (!board._opts) buildBoard(board, { max: 112, onPick: i => this.vote(i), update: el => this.updateBoard(el) });
+    else this.updateBoard(board);
+  },
+  updateBoard(el) {
+    const s = this.s; if (!s) return;
+    const priv = s.room.type === 'private';
+    const counts = new Array(TIERS.length).fill(0);
+    if (!priv) for (const k in s.votes) { const v = s.votes[k]; if (v >= 0 && v < TIERS.length) counts[v]++; }
+    const chosen = priv ? s.pick : s.votes[MY_PID];
+    const canPick = priv ? s.host === MY_PID : true;
+    for (const b of $$('.hex', el)) {
+      const i = Number(b.dataset.tier);
+      b.classList.toggle('sel', chosen === i);
+      b.disabled = !canPick;
+      const v = $('.votes', b);
+      v.hidden = priv || !counts[i]; v.textContent = String(counts[i]);
+    }
+  },
+  renderMsg() {
+    const s = this.s, r = s.round;
+    const tierChip = $('#msg-tier'), order = $('#msg-order');
+    order.textContent = '';
+    if (s.phase === 'intro' && r) {
+      $('#msg-title').textContent = 'Round ' + r.n;
+      tierChip.hidden = false; tierChip.textContent = TIERS[r.base].name; tierChip.style.setProperty('--c', TIERS[r.base].bg);
+      $('#msg-sub').textContent = 'Spell your word before time runs out. One mistake and you are out. Turn order:';
+      r.order.forEach((pid, k) => order.append(h('li', null, h('i', { text: String(k + 1) }), this.nameOf(pid) + (pid === MY_PID ? ' (you)' : ''))));
+    } else {
+      $('#msg-title').textContent = 'Picking up where you left off';
+      tierChip.hidden = true;
+      $('#msg-sub').textContent = 'The host changed. The next turn starts in a moment.';
+      $('#msg-count').textContent = '';
+    }
+  },
+  renderTurn() {
+    const s = this.s, r = s.round; if (!r) return;
+    const c = this.cur, t = s.phase === 'turn' ? r.turn : null;
+    const tierIdx = c ? c.tier : r.tier, T = TIERS[tierIdx];
+    const chip = $('#turn-tier'); chip.textContent = T.name; chip.style.setProperty('--c', T.bg);
+    $('#turn-lap').textContent = 'Lap ' + r.lap;
+    $('#turn-alive').textContent = s.players.filter(p => p.st === 'in').length + ' still in';
+    const speller = t ? t.pid : (r.last ? r.last.pid : null);
+    const mine = speller === MY_PID;
+    const who = $('#turn-who');
+    who.textContent = s.phase === 'turn' ? (mine ? 'Your turn' : this.nameOf(speller) + ' is spelling') : (mine ? 'Your word' : this.nameOf(speller) + "'s word");
+    who.classList.toggle('mine', mine && s.phase === 'turn');
+    const answering = s.phase === 'turn' && mine;
+    $('#turn-form').hidden = !answering;
+    $('#turn-timer').hidden = s.phase !== 'turn';
+    $('#turn-result').hidden = s.phase !== 'reveal';
+    if (c) {
+      $('#turn-def').textContent = c.def;
+      $('#turn-letters').textContent = lettersText(c.n);
+      $('#turn-count').textContent = answering ? norm($('#turn-input').value).length + ' / ' + c.n : '';
+    }
+    this.renderLive();
+  },
+  renderLive() {
+    const box = $('#turn-live'), c = this.cur, s = this.s;
+    if (!c || c.mine || !s || s.phase !== 'turn') { box.hidden = true; return; }
+    box.hidden = false; box.textContent = '';
+    const typed = norm(this.liveText), n = Math.max(c.n, typed.length);
+    const tiles = h('div', { class: 'tiles' }); tiles.style.setProperty('--ts', tileSize(n) + 'px');
+    for (let i = 0; i < n; i++) tiles.append(h('span', { class: 'tile' + (i < typed.length ? '' : ' empty'), text: i < typed.length ? typed[i] : '' }));
+    box.append(tiles);
+  },
+  renderOver() {
+    const s = this.s, r = s.round || {};
+    const w = r.winner ? s.players.find(p => p.pid === r.winner) : null;
+    $('#over-crown').hidden = !w;
+    $('#over-title').textContent = w ? (w.pid === MY_PID ? 'You win!' : w.name + ' wins!') : 'No winner this round';
+    const list = $('#over-list'); list.textContent = '';
+    s.players.filter(p => p.place > 0).sort((a, b) => a.place - b.place).forEach(p => {
+      list.append(h('li', { class: p.place === 1 ? 'first' : '' },
+        h('span', { class: 'place', text: ordinal(p.place) }),
+        h('span', { text: p.name + (p.pid === MY_PID ? ' (you)' : '') }),
+        h('span', { class: 'ok', text: p.ok + (p.ok === 1 ? ' word' : ' words') }),
+        h('span', { class: 'ok', text: p.wt ? 'top ' + p.wt + ' WPM' : '' })));
+    });
+  },
+  renderPlayers() {
+    const s = this.s; if (!s) return;
+    const ul = $('#room-players'); ul.textContent = '';
+    const speller = s.phase === 'turn' && s.round && s.round.turn ? s.round.turn.pid : null;
+    const now = Date.now();
+    for (const p of s.players) {
+      const li = h('li', { class: 'pl' + (p.pid === MY_PID ? ' me' : '') + (p.st === 'out' ? ' out' : '') + (p.pid === speller ? ' spelling' : '') });
+      const hue = hash(p.pid) % 360;
+      const ava = h('span', { class: 'ava', 'aria-hidden': 'true' });
+      ava.append(hexSvg('hsl(' + hue + ',78%,58%)'), h('b', { text: (p.name || '?').charAt(0).toUpperCase() }));
+      li.append(ava);
+      li.append(h('span', { class: 'pl-name' }, h('span', { class: 'pl-n', text: p.name }),
+        p.pid === MY_PID ? h('span', { class: 'tag', text: 'you' }) : null,
+        p.pid === s.host ? h('span', { class: 'tag host', text: 'host' }) : null));
+      li.append(h('span', { class: 'pl-sub' }, h('span', { text: this.statusOf(p, speller) }), p.wins ? h('span', { class: 'pl-wins', text: p.wins + (p.wins === 1 ? ' win' : ' wins') }) : null, p.wt ? h('span', { text: p.wt + ' WPM' }) : null));
+      const b = this.bubbles[p.pid];
+      if (b && b.until > now) li.append(h('span', { class: 'bubble', text: b.text }));
+      ul.append(li);
+    }
+  },
+  statusOf(p, speller) {
+    const s = this.s;
+    if (p.on === false) return 'Reconnecting';
+    if (p.pid === speller) return 'Spelling';
+    if (p.st === 'in') return 'Still in';
+    if (p.st === 'out') return 'Out';
+    if (p.st === 'wait') return 'Next round';
+    if (s.room.type === 'public' && s.votes && s.votes[p.pid] != null && TIERS[s.votes[p.pid]]) return 'Voted ' + TIERS[s.votes[p.pid]].name;
+    return 'Ready';
+  }
+};
+
+/* =====================================================================
+   START UP
+   ===================================================================== */
+function boot() {
+  Speech.init();
+  SettingsUI.init();
+  Home.init();
+  Solo.init();
+  MP.init();
+  $$('[data-nav]').forEach(b => b.addEventListener('click', () => { if (App.cur === 'play') Solo.stop(); App.show(b.dataset.nav); }));
+  const wake = () => { Speech.unlock(); Sfx.ac(); };
+  document.addEventListener('pointerdown', wake, { once: true });
+  document.addEventListener('keydown', wake, { once: true });
+  App.show('home');
+  setTimeout(() => { $('#voice-warning').hidden = Speech.available(); }, 2500);
+  if (TEST) window.SB = { CONFIG, TIERS, Solo, MP, Speech, Settings, Profile, App, norm, isCorrect, dec, cleanName, MY_PID, HostGame };
+}
+boot();
+})();
+</script>
+</body>
+</html>

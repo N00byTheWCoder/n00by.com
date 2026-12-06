@@ -125,6 +125,7 @@ nav a:hover::after{transform:scaleX(1);transform-origin:left}
 .b-new{background:var(--amber);color:#1a1206}
 .b-hor{background:#e9e3d2;color:#111}
 .b-4d{background:#6b55ff;color:#fff}
+.b-strat{background:#c2411c;color:#fff}
 .b-soon{background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
 
 .art-meat{background:radial-gradient(circle at 70% 30%,#7a0010 0,#2a0006 55%,#0d0002 100%)}
@@ -148,6 +149,11 @@ nav a:hover::after{transform:scaleX(1);transform-origin:left}
 .art-dread::before{content:"";position:absolute;left:50%;bottom:-70px;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(circle,#ffe08a 0,#ff9a3c 45%,transparent 70%);opacity:.9}
 .art-dread::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:#0a0410;clip-path:polygon(0 100%,0 55%,8% 40%,14% 58%,22% 30%,27% 30%,27% 18%,31% 18%,31% 30%,35% 30%,40% 52%,48% 45%,56% 60%,64% 35%,70% 50%,76% 28%,79% 28%,79% 12%,82% 4%,85% 12%,85% 28%,88% 28%,93% 48%,100% 40%,100% 100%)}
 .t-dread{color:#ffe7d0;letter-spacing:1px!important}
+.art-bee{background-color:#ffc21a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23d98a00' stroke-width='3'/%3E%3C/svg%3E");background-size:56px 100px}
+.art-bee::before{content:"";position:absolute;right:40px;top:78px;width:64px;height:44px;border-radius:50%;background:repeating-linear-gradient(90deg,#2a1a0a 0 11px,#ffd23d 11px 22px);border:3px solid #2a1a0a;transform:rotate(-12deg)}
+.art-bee::after{content:"";position:absolute;right:58px;top:60px;width:34px;height:26px;border-radius:50% 50% 40% 40%;background:rgba(255,255,255,.85);border:3px solid #2a1a0a;transform:rotate(-30deg)}
+.art-bee~.num{color:rgba(42,26,10,.65)}
+.t-bee{color:#fff;-webkit-text-stroke:5px #2a1a0a;paint-order:stroke fill}
 .art-soon{background:
   repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 12px,transparent 12px 24px),
   linear-gradient(160deg,#161922,#0c0e13)}
@@ -311,8 +317,8 @@ body.keis::after{content:"";position:fixed;inset:0;z-index:75;pointer-events:non
 
   <div class="wrap">
     <div class="stats">
-      <div class="stat rv"><b data-count="4">0</b><span>games you can play now</span></div>
-      <div class="stat rv" style="--d:.1s"><b data-count="11">0</b><span>more on the way</span></div>
+      <div class="stat rv"><b data-count="5">0</b><span>games you can play now</span></div>
+      <div class="stat rv" style="--d:.1s"><b data-count="10">0</b><span>more on the way</span></div>
       <div class="stat rv" style="--d:.2s"><b>$0</b><span>to play any of them</span></div>
     </div>
 
@@ -384,7 +390,10 @@ body.keis::after{content:"";position:fixed;inset:0;z-index:75;pointer-events:non
    To add a game: put its folder in games/, then add an entry here.
    Anything after the real games fills up as "Coming soon" slots. */
 const GAMES = [
-  { title:"Dreadmarch", short:"DREADMARCH", art:"art-dread", tclass:"t-dread", badge:["New","b-new"],
+  { title:"Spelling Bee", short:"SPELLING BEE", art:"art-bee", tclass:"t-bee", badge:["New","b-new"],
+    text:"Hear the word, spell it right, stay in the bee. Ten difficulties from Easy to Master, plus online multiplayer against random players or friends.",
+    tags:["Word game","10 difficulties","Multiplayer","PC + phone"], href:"games/spelling-bee/" },
+  { title:"Dreadmarch", short:"DREADMARCH", art:"art-dread", tclass:"t-dread", badge:["Strategy","b-strat"],
     text:"A reverse tower defense where you are the Dark Lord. Summon the minions, break the hero and his towers, and win before the sun comes up.",
     tags:["Strategy","4 realms","Cutscenes","Spells"], href:"games/dreadmarch/" },
   { title:"Odyssey 9: The Jupiter Incident", short:"ODYSSEY 9", art:"art-o9", tclass:"t-o9", badge:["Horror","b-hor"],
@@ -397,7 +406,7 @@ const GAMES = [
     text:"You wake up and reach into your closet while the door is still shut. You're a 4D person in a 3D world. Travel through Hyperspace, your hometown, Flatland, Lineland and Pointland. Whatever you do, don't go to 0D.",
     tags:["Exploration","5 dimensions","3 save slots"], href:"games/ana/" },
 ];
-const PLACEHOLDERS = 11;
+const PLACEHOLDERS = 10;
 
 const grid=document.getElementById('grid');
 const pad=n=>String(n).padStart(2,'0');
@@ -489,6 +498,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')gate.classList.remove('on');}
    Newest first. date is optional. tag can be "release", "update" or "" */
 const DEVLOG = [
   { date:"Dec 5, 2026", title:"n00by.com is live", text:"The site is up! All my games in one place, plus a YouTube and a Discord. 12 locked slots are waiting for new games.", tag:"update" },
+  { title:"Spelling Bee", text:"Hear the word and spell it. Ten difficulties from cat to the longest words in the world, and online multiplayer where the last speller standing wins.", tag:"release" },
   { title:"Dreadmarch", text:"You are the Dark Lord. Summon goblins, skeletons, golems and more, cast spells, and take down the hero across four realms before dawn.", tag:"release" },
   { title:"ANA: The Fourth Direction", text:"You're a 4D person in a 3D world. Five dimensions to explore, three save slots, and one place you should never go.", tag:"release" },
   { title:"Meatgrinder", text:"A wave-based hack-and-slash with full dismemberment. Very gory.", tag:"release" },
