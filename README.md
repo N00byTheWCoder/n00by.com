@@ -4,6 +4,7 @@ Game showcase site. Hosted with GitHub Pages.
 
 - `index.html` - the homepage
 - `games/odyssey-9/` - Odyssey 9: The Jupiter Incident
+- `games/animal-battle/` - Animal Battle
 - `games/spelling-bee/` - Spelling Bee
 - `games/dreadmarch/` - Dreadmarch
 - `games/ana/` - ANA: The Fourth Direction

@@ -126,6 +126,7 @@ nav a:hover::after{transform:scaleX(1);transform-origin:left}
 .b-hor{background:#e9e3d2;color:#111}
 .b-4d{background:#6b55ff;color:#fff}
 .b-strat{background:#c2411c;color:#fff}
+.b-word{background:#ffc21a;color:#2a1a0a}
 .b-soon{background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
 
 .art-meat{background:radial-gradient(circle at 70% 30%,#7a0010 0,#2a0006 55%,#0d0002 100%)}
@@ -154,6 +155,13 @@ nav a:hover::after{transform:scaleX(1);transform-origin:left}
 .art-bee::after{content:"";position:absolute;right:58px;top:60px;width:34px;height:26px;border-radius:50% 50% 40% 40%;background:rgba(255,255,255,.85);border:3px solid #2a1a0a;transform:rotate(-30deg)}
 .art-bee~.num{color:rgba(42,26,10,.65)}
 .t-bee{color:#fff;-webkit-text-stroke:5px #2a1a0a;paint-order:stroke fill}
+.art-ab{background-color:#f6fafe;background-image:linear-gradient(#dbe8f3 1px,transparent 1px),linear-gradient(90deg,#dbe8f3 1px,transparent 1px);background-size:22px 22px}
+.art-ab::before{content:"";position:absolute;left:34px;top:40px;width:120px;height:60px;background:
+  radial-gradient(circle at 30px 30px,#f0503c 0 26px,#2b2420 26px 29px,transparent 29px),
+  radial-gradient(circle at 90px 30px,#2f8cf0 0 26px,#2b2420 26px 29px,transparent 29px)}
+.art-ab::after{content:"";position:absolute;right:40px;top:28px;width:70px;height:70px;background:#ffc83a;border:3px solid #2b2420;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.art-ab~.num{color:rgba(43,36,32,.6)}
+.t-ab{color:#fff;-webkit-text-stroke:5px #2b2420;paint-order:stroke fill}
 .art-soon{background:
   repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 12px,transparent 12px 24px),
   linear-gradient(160deg,#161922,#0c0e13)}
@@ -317,8 +325,8 @@ body.keis::after{content:"";position:fixed;inset:0;z-index:75;pointer-events:non
 
   <div class="wrap">
     <div class="stats">
-      <div class="stat rv"><b data-count="5">0</b><span>games you can play now</span></div>
-      <div class="stat rv" style="--d:.1s"><b data-count="10">0</b><span>more on the way</span></div>
+      <div class="stat rv"><b data-count="6">0</b><span>games you can play now</span></div>
+      <div class="stat rv" style="--d:.1s"><b data-count="9">0</b><span>more on the way</span></div>
       <div class="stat rv" style="--d:.2s"><b>$0</b><span>to play any of them</span></div>
     </div>
 
@@ -390,7 +398,10 @@ body.keis::after{content:"";position:fixed;inset:0;z-index:75;pointer-events:non
    To add a game: put its folder in games/, then add an entry here.
    Anything after the real games fills up as "Coming soon" slots. */
 const GAMES = [
-  { title:"Spelling Bee", short:"SPELLING BEE", art:"art-bee", tclass:"t-bee", badge:["New","b-new"],
+  { title:"Animal Battle", short:"ANIMAL BATTLE", art:"art-ab", tclass:"t-ab", badge:["New","b-new"],
+    text:"Draw your own animals and weapons, pick sides, and watch them bonk it out. 50 animals to color, a custom animal maker, and four arenas.",
+    tags:["Drawing","Battles","50 animals","PC + phone"], href:"games/animal-battle/" },
+  { title:"Spelling Bee", short:"SPELLING BEE", art:"art-bee", tclass:"t-bee", badge:["Word game","b-word"],
     text:"Hear the word, spell it right, stay in the bee. Ten difficulties from Easy to Master, plus online multiplayer against random players or friends.",
     tags:["Word game","10 difficulties","Multiplayer","PC + phone"], href:"games/spelling-bee/" },
   { title:"Dreadmarch", short:"DREADMARCH", art:"art-dread", tclass:"t-dread", badge:["Strategy","b-strat"],
@@ -406,7 +417,7 @@ const GAMES = [
     text:"You wake up and reach into your closet while the door is still shut. You're a 4D person in a 3D world. Travel through Hyperspace, your hometown, Flatland, Lineland and Pointland. Whatever you do, don't go to 0D.",
     tags:["Exploration","5 dimensions","3 save slots"], href:"games/ana/" },
 ];
-const PLACEHOLDERS = 10;
+const PLACEHOLDERS = 9;
 
 const grid=document.getElementById('grid');
 const pad=n=>String(n).padStart(2,'0');
@@ -498,6 +509,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')gate.classList.remove('on');}
    Newest first. date is optional. tag can be "release", "update" or "" */
 const DEVLOG = [
   { date:"Dec 5, 2026", title:"n00by.com is live", text:"The site is up! All my games in one place, plus a YouTube and a Discord. 12 locked slots are waiting for new games.", tag:"update" },
+  { title:"Animal Battle", text:"Color in your own animals and weapons, put them on teams, and let them fight it out. Comes with 50 animals, a custom animal maker and four arenas.", tag:"release" },
   { title:"Spelling Bee", text:"Hear the word and spell it. Ten difficulties from cat to the longest words in the world, and online multiplayer where the last speller standing wins.", tag:"release" },
   { title:"Dreadmarch", text:"You are the Dark Lord. Summon goblins, skeletons, golems and more, cast spells, and take down the hero across four realms before dawn.", tag:"release" },
   { title:"ANA: The Fourth Direction", text:"You're a 4D person in a 3D world. Five dimensions to explore, three save slots, and one place you should never go.", tag:"release" },
